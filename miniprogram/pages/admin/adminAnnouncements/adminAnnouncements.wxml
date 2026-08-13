@@ -1,0 +1,41 @@
+<!-- 公告管理 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-admin">
+  <skeleton wx:if="{{_loading}}" type="list" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  <view wx:else>
+    <!-- 发布按钮 -->
+    <view class="publish-bar" wx:if="{{!showForm}}">
+      <button class="btn-primary ripple publish-btn" bindtap="onToggleForm">+ 发布公告</button>
+    </view>
+    
+    <!-- 发布表单 -->
+    <view wx:if="{{showForm}}" class="form-card fade-in-up">
+      <view class="form-card-header">
+        <text class="form-card-title">发布新公告</text>
+        <button class="form-close-btn" bindtap="onToggleForm">收起 ✕</button>
+      </view>
+      <input class="form-input" placeholder="公告标题" bindinput="onTitleInput" style="margin-bottom:var(--spacing-md)" />
+      <textarea class="form-textarea" placeholder="公告内容" bindinput="onContentInput" style="margin-bottom:var(--spacing-md)" />
+      <button class="btn-primary ripple" bindtap="onCreate" style="width:100%">发布</button>
+    </view>
+    
+    <!-- 公告列表 -->
+    <view
+      class="admin-announcement-item fade-in-up"
+      wx:for="{{announcements}}" wx:key="_id"
+      style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+    >
+      <view class="announcement-content">
+        <view class="announcement-top">
+          <text class="announcement-title">{{item.title}}</text>
+          <text class="tag tag-primary" wx:if="{{item.isTop}}">📌 置顶</text>
+        </view>
+      </view>
+      <view class="announcement-actions">
+        <button class="small-btn" data-id="{{item._id}}" data-top="{{item.isTop}}" bindtap="onToggleTop">{{item.isTop ? '取消置顶' : '置顶'}}</button>
+        <button class="small-btn danger" data-id="{{item._id}}" bindtap="onDelete">删除</button>
+      </view>
+    </view>
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="announcement" />
+  </view>
+</view>

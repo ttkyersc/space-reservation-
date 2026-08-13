@@ -1,0 +1,82 @@
+<!-- 咖啡订单管理页 v1.1 — 加唯一包装类避免 CSS 冲突 -->
+<view class="page-container theme-{{_theme}} admin-orders-page">
+  <skeleton wx:if="{{_loading}}" type="list" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+
+  <view wx:else>
+    <!-- 通知订阅栏 -->
+    <view class="order-notify-bar">
+      <view class="notify-info">
+        <text class="notify-icon">🔔</text>
+        <text class="notify-text">{{_subscribed ? '已订阅新订单通知' : '开启微信推送，新订单实时提醒'}}</text>
+      </view>
+      <button class="subscribe-btn {{_subscribed ? 'subscribed' : ''}}" wx:if="{{!_subscribed}}" bindtap="onSubscribe">订阅</button>
+      <text class="subscribe-hint" wx:if="{{_subscribed}}">每单需重订阅</text>
+    </view>
+
+    <!-- 状态筛选 -->
+    <view class="status-tabs">
+      <view
+        class="status-tab {{currentStatus === item.value ? 'active' : ''}}"
+        wx:for="{{statusTabs}}" wx:key="value"
+        data-value="{{item.value}}" bindtap="onStatusChange"
+      >{{item.label}}</view>
+    </view>
+
+    <!-- 订单列表 -->
+    <view class="order-list">
+      <view
+        class="order-card fade-in-up"
+        wx:for="{{orders}}" wx:key="_id"
+        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      >
+        <view class="order-header">
+          <text class="order-user">{{item.userName}}</text>
+          <text class="order-code">{{item.pickupCode}}</text>
+        </view>
+
+        <view class="order-items">
+          <text class="order-item-text" wx:for="{{item.items}}" wx:key="productId">
+            {{item.name}} × {{item.quantity}}
+          </text>
+        </view>
+
+        <view class="order-note" wx:if="{{item.note}}">
+          <text>备注: {{item.note}}</text>
+        </view>
+
+        <view class="order-footer">
+          <view class="order-meta">
+            <text class="order-time">{{item._createTime}}</text>
+            <text class="order-amount">{{item.totalAmount}} 积分</text>
+          </view>
+          <button
+            class="pickup-btn"
+            wx:if="{{item.status === 'pending'}}"
+            data-id="{{item._id}}"
+            bindtap="onPickup"
+          >核销</button>
+          <button
+            class="cancel-btn"
+            wx:if="{{item.status === 'pending'}}"
+            data-id="{{item._id}}"
+            bindtap="onAdminCancel"
+          >取消</button>
+        </view>
+      </view>
+    </view>
+
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="general" />
+
+    <!-- 今日统计卡片 -->
+    <view class="stats-card" wx:if="{{stats}}">
+      <text class="stats-title">📊 今日统计</text>
+      <view class="stats-row">
+        <text>待取餐: {{stats.pending}}</text>
+        <text>已取餐: {{stats.picked}}</text>
+        <text>已取消: {{stats.cancelled}}</text>
+        <text>营收: {{stats.totalPoints}} 积分</text>
+      </view>
+    </view>
+  </view>
+</view>

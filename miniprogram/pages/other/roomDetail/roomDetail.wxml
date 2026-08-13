@@ -1,0 +1,92 @@
+<!-- 活动室详情页 — 使用 flex 布局，内容可滚动，底部栏固定 -->
+<view class="rd-page theme-{{_theme}}">
+
+  <!-- 可滚动内容区 -->
+  <view class="rd-scroll">
+
+    <!-- 加载中 -->
+    <view class="rd-loading" wx:if="{{loading}}">
+      <text class="rd-loading-text">加载中...</text>
+    </view>
+
+    <!-- 加载失败 -->
+    <view class="rd-error" wx:elif="{{loadError}}">
+      <text class="rd-error-icon">😵</text>
+      <text class="rd-error-title">活动室不存在</text>
+      <text class="rd-error-msg">请返回列表页重新选择</text>
+      <button class="rd-error-btn" bindtap="onBack">返回</button>
+    </view>
+
+    <!-- 详情内容 -->
+    <view class="rd-content" wx:else>
+      
+      <!-- 活动室图片 -->
+      <view class="rd-image-wrapper">
+        <image
+          wx:if="{{room.imageUrl && !imageLoadError}}"
+          class="rd-image"
+          src="{{room.imageUrl}}"
+          mode="aspectFill"
+          binderror="onImageError"
+        />
+        <view wx:else class="rd-image-placeholder">
+          <text class="rd-image-placeholder-icon">🏢</text>
+          <text class="rd-image-placeholder-text">{{room.name}}</text>
+        </view>
+      </view>
+
+      <!-- 活动室名称 + 容量 -->
+      <view class="rd-header">
+        <text class="rd-name">{{room.name}}</text>
+        <view class="rd-capacity-tag">
+          <text class="rd-capacity-icon">👥</text>
+          <text class="rd-capacity-text">最多 {{room.capacity}} 人</text>
+        </view>
+      </view>
+
+      <!-- 简介 -->
+      <view class="rd-section">
+        <view class="rd-section-header">
+          <text class="rd-section-icon">📖</text>
+          <text class="rd-section-title">活动室简介</text>
+        </view>
+        <text class="rd-description">{{room.description}}</text>
+      </view>
+
+      <!-- 分割线 -->
+      <view class="divider-gradient"></view>
+
+      <!-- 设备器材 -->
+      <view class="rd-section">
+        <view class="rd-section-header">
+          <text class="rd-section-icon">🔧</text>
+          <text class="rd-section-title">设备器材</text>
+        </view>
+        <view class="rd-equipment-list">
+          <view
+            class="rd-equipment-item"
+            wx:for="{{room.equipment}}"
+            wx:key="index"
+          >
+            <text class="rd-equipment-dot">•</text>
+            <text class="rd-equipment-name">{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部提示 -->
+      <view class="rd-footer-tip">
+        <text class="rd-footer-tip-icon">💡</text>
+        <text class="rd-footer-tip-text">点击下方「预约」按钮，选择空闲时段快速预约此活动室</text>
+      </view>
+
+    </view>
+  </view>
+
+  <!-- 底部操作栏（flex 布局固定，始终可见，不受滚动影响） -->
+  <view class="rd-bottom-bar">
+    <button class="rd-back-btn rd-back-btn-secondary" bindtap="onBack">返回列表</button>
+    <button class="rd-back-btn rd-book-btn" bindtap="goToBooking">📅 预约此活动室</button>
+  </view>
+
+</view>

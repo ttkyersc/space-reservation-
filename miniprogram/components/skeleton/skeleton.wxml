@@ -1,0 +1,27 @@
+<view class="skeleton-container skeleton-active" wx:if="{{type === 'list'}}">
+  <view class="skeleton-list-item" wx:for="{{4}}" wx:key="index">
+    <view class="skeleton-avatar"></view>
+    <view class="skeleton-content">
+      <view class="skeleton-line skeleton-line-title"></view>
+      <view class="skeleton-line skeleton-line-desc"></view>
+    </view>
+  </view>
+</view>
+<view class="skeleton-container skeleton-active" wx:if="{{type === 'card'}}">
+  <view class="skeleton-card" wx:for="{{3}}" wx:key="index">
+    <view class="skeleton-card-image"></view>
+    <view class="skeleton-card-body">
+      <view class="skeleton-line skeleton-line-title" style="width:70%"></view>
+      <view class="skeleton-line skeleton-line-desc" style="width:50%"></view>
+      <view class="skeleton-line skeleton-line-desc" style="width:40%"></view>
+    </view>
+  </view>
+</view>
+<view class="skeleton-container skeleton-active" wx:if="{{type === 'detail'}}">
+  <view class="skeleton-detail-header"></view>
+  <view class="skeleton-line" style="width:80%;height:24px;margin:20px 16px"></view>
+  <view class="skeleton-line" style="width:60%;height:18px;margin:12px 16px"></view>
+  <view class="skeleton-block" style="height:200px;margin:16px"></view>
+  <view class="skeleton-line" style="width:90%;height:16px;margin:8px 16px"></view>
+  <view class="skeleton-line" style="width:85%;height:16px;margin:8px 16px"></view>
+</view>

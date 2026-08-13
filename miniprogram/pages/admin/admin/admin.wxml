@@ -1,0 +1,96 @@
+<!-- 管理后台 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-admin">
+  
+  <view class="admin-header">
+    <text class="page-title">⚙️ 管理后台</text>
+    <text class="admin-subtitle">数据概览</text>
+  </view>
+  
+  <!-- 统计卡片 -->
+  <view class="stats-grid">
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0s">
+      <view class="stat-icon stat-icon-blue">📅</view>
+      <text class="stat-num">{{stats.bookingCount}}</text>
+      <text class="stat-label">预约</text>
+    </view>
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0.05s">
+      <view class="stat-icon stat-icon-green">🎉</view>
+      <text class="stat-num">{{stats.eventCount}}</text>
+      <text class="stat-label">活动</text>
+    </view>
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0.1s">
+      <view class="stat-icon stat-icon-orange">👥</view>
+      <text class="stat-num">{{stats.userCount}}</text>
+      <text class="stat-label">用户</text>
+    </view>
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0.15s">
+      <view class="stat-icon stat-icon-red">💬</view>
+      <text class="stat-num">{{stats.feedbackCount}}</text>
+      <text class="stat-label">待处理反馈</text>
+    </view>
+  </view>
+  
+  <!-- 管理菜单 -->
+  <view class="admin-menu-section">
+    <text class="menu-section-title">功能管理</text>
+    <view class="admin-menu">
+      <view class="admin-menu-item card-press" data-page="adminOrders" bindtap="goTo">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-brown">☕</view>
+          <text>订单管理</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+      <view class="admin-menu-item card-press" data-page="adminProducts" bindtap="goTo">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-green">🛒</view>
+          <text>商品管理</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+      <view class="admin-menu-item card-press" data-page="adminBookings" bindtap="goTo">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-blue">📅</view>
+          <text>预约管理</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+      <view class="admin-menu-item card-press" data-page="adminEvents" bindtap="goTo">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-green">🎉</view>
+          <text>活动管理</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+      <view class="admin-menu-item card-press" data-page="adminAnnouncements" bindtap="goTo">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-orange">📢</view>
+          <text>公告管理</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+      <view class="admin-menu-item card-press" data-page="adminUsers" bindtap="goTo">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-purple">👥</view>
+          <text>用户管理</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+      <view class="admin-menu-item card-press" data-page="adminFeedbacks" bindtap="goTo">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-red">💬</view>
+          <text>反馈管理</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+      <view class="admin-menu-item card-press" data-page="adminStatistics" bindtap="goTo">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-blue">📊</view>
+          <text>数据统计</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+    </view>
+  </view>
+  
+</view>

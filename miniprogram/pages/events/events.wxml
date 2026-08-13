@@ -1,0 +1,106 @@
+<!-- 活动页 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-list">
+  <!-- 骨架屏 -->
+  <skeleton wx:if="{{_loading}}" type="card" />
+  
+  <!-- 错误页 -->
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  
+  <view wx:else>
+    
+    <!-- 分类 Tab（弹性下划线） -->
+    <scroll-view class="category-tabs" scroll-x show-scrollbar="{{false}}" enable-flex>
+      <view class="category-tabs-inner" id="categoryTabs">
+        <view
+          class="category-tab {{currentCategory === cat ? 'active' : ''}}"
+          wx:for="{{categories}}" wx:key="index"
+          data-cat="{{item}}" data-index="{{index}}"
+          bindtap="onCategoryTap"
+        >
+          <text>{{item}}</text>
+        </view>
+        <!-- 弹性指示器 -->
+        <view
+          class="tab-indicator-elastic"
+          style="transform: translateX({{_tabIndicatorLeft}}px); width: {{_tabIndicatorWidth}}px"
+          wx:if="{{_tabIndicatorWidth > 0}}"
+        ></view>
+      </view>
+    </scroll-view>
+
+    <!-- 状态 Tab -->
+    <view class="status-tabs">
+      <view
+        class="status-tab {{currentStatus === item ? 'active' : ''}}"
+        wx:for="{{statusTabs}}" wx:key="index"
+        data-status="{{item}}" bindtap="onStatusTap"
+      >
+        {{item}}
+      </view>
+    </view>
+
+    <!-- 活动列表 -->
+    <view class="event-list">
+      <view
+        class="event-card fade-in-up card-press"
+        wx:for="{{filteredEvents}}" wx:key="_id"
+        data-id="{{item._id}}" bindtap="goToDetail"
+        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      >
+        <view class="event-card-header">
+          <text class="event-title">{{item.title}}</text>
+          <view class="event-tags-row">
+            <text class="tag tag-primary">{{item.category || '其他'}}</text>
+            <text class="tag tag-{{item._status === 'ended' ? 'danger' : item._status === 'active' ? 'success' : 'warning'}}">{{item._statusText}}</text>
+          </view>
+        </view>
+        
+        <view class="event-card-body">
+          <view class="event-info-row">
+            <text class="event-info-icon">⏰</text>
+            <text class="event-info-text">{{item.startTime}} - {{item.endTime}}</text>
+          </view>
+          <view class="event-info-row">
+            <text class="event-info-icon">📍</text>
+            <text class="event-info-text">{{item.location}}</text>
+          </view>
+        </view>
+        
+        <view class="event-card-footer">
+          <view class="event-progress">
+            <view class="progress-bar">
+              <view
+                class="progress-fill {{(item.registrations || 0) >= (item.quota || 999) ? 'full' : 'normal'}} progress-fill-enhanced"
+                style="width: {{item._progressPct}}%"
+              >
+                <view class="progress-shimmer"></view>
+              </view>
+            </view>
+            <text class="event-count">{{item.registrations || 0}}/{{item.quota || 0}} 人</text>
+          </view>
+          <view class="event-action">
+            <text wx:if="{{item._status === 'ended'}}" class="event-action-btn ended">已结束</text>
+            <text wx:elif="{{(item.registrations || 0) < (item.quota || 999)}}" class="event-action-btn">报名</text>
+            <text wx:else class="event-action-btn full">已满</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="load-more {{_loadingMore ? 'loading' : ''}}" wx:if="{{hasMore && filteredEvents.length > 0}}">
+      <view class="load-more-spinner" wx:if="{{_loadingMore}}"></view>
+      <text class="load-more-text">{{_loadingMore ? '加载中...' : '上拉加载更多'}}</text>
+    </view>
+    <view class="load-more" wx:if="{{!hasMore && filteredEvents.length > 0}}">
+      <text class="load-more-text">— 已显示全部活动 —</text>
+    </view>
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="{{_emptyContext || 'general'}}" actionText="去发布" bind:action="goToPublish" />
+
+  </view>
+</view>
+
+<!-- ===== FAB 悬浮发布按钮 ===== -->
+<view class="fab fab-float" bindtap="goToPublish">
+  <text class="fab-icon">+</text>
+  <text class="fab-label">发布</text>
+</view>

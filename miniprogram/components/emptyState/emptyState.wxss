@@ -1,0 +1,93 @@
+/* emptyState.wxss — v4.0 趣味插画版 */
+@import '../../styles/design-tokens.wxss';
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 40px;
+}
+
+/* 图标容器 */
+.empty-icon-wrapper {
+  position: relative;
+  margin-bottom: var(--spacing-xl);
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-icon {
+  font-size: 64px;
+  opacity: 0.85;
+  animation: iconBreathe 3s ease-in-out infinite, gentleFloat 4s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
+
+/* 装饰图标（浮动在主体图标旁边） */
+.empty-icon-decor {
+  position: absolute;
+  font-size: 24px;
+  top: -8px;
+  right: -12px;
+  animation: gentleFloat 2.5s ease-in-out infinite;
+  z-index: 2;
+  opacity: 0.9;
+}
+
+/* 第二层装饰（更多趣味） */
+.empty-icon-decor2 {
+  position: absolute;
+  font-size: 18px;
+  bottom: -4px;
+  left: -8px;
+  animation: gentleFloat 3s ease-in-out infinite 0.5s;
+  z-index: 2;
+  opacity: 0.7;
+}
+.empty-icon-decor2.right {
+  left: auto;
+  right: -16px;
+  top: 20px;
+  bottom: auto;
+}
+.empty-icon-decor2.bottom {
+  left: 50%;
+  bottom: -12px;
+  top: auto;
+  margin-left: -9px;
+}
+.empty-icon-decor2.left {
+  left: -16px;
+  top: 20px;
+  bottom: auto;
+}
+
+.empty-text {
+  font-size: var(--font-size-base);
+  color: var(--color-text-tertiary);
+  text-align: center;
+  line-height: var(--line-height-relaxed);
+  max-width: 240px;
+  white-space: pre-line;
+}
+
+.empty-action {
+  margin-top: var(--spacing-xl);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-round);
+  padding: 10px 28px;
+  font-size: var(--font-size-base);
+  border: none;
+  transition: opacity var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.empty-action:active {
+  opacity: 0.85;
+  transform: scale(0.96);
+}

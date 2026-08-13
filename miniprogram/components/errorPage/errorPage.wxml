@@ -1,0 +1,7 @@
+<view class="error-page">
+  <text class="error-icon">😵</text>
+  <text class="error-title">页面加载失败</text>
+  <text class="error-msg">{{errMsg}}</text>
+  <button class="error-retry" bindtap="onRetry">重新加载</button>
+  <button class="error-retry" style="margin-top:12px;background:transparent;color:var(--color-text-tertiary);border:1px solid var(--color-border);" bindtap="onBack">返回首页</button>
+</view>

@@ -1,0 +1,139 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/events/events",
+    "pages/cafe/cafe/cafe",
+    "pages/cafe/productDetail/productDetail",
+    "pages/cafe/checkout/checkout",
+    "pages/cafe/success/success",
+    "pages/cafe/bindPhone/bindPhone",
+    "pages/cafe/myOrders/myOrders",
+    "pages/profile/profile",
+    "pages/announcements/announcements"
+  ],
+  "subPackages": [
+    {
+      "root": "pages/booking/",
+      "pages": [
+        "booking/booking",
+        "myBookings/myBookings"
+      ],
+      "name": "booking"
+    },
+    {
+      "root": "pages/event/",
+      "pages": [
+        "eventDetail/eventDetail",
+        "publishEvent/publishEvent"
+      ],
+      "name": "event"
+    },
+    {
+      "root": "pages/other/",
+      "pages": [
+        "announcementDetail/announcementDetail",
+        "points/points",
+        "feedback/feedback",
+        "about/about",
+        "privacy/privacy",
+        "agreement/agreement",
+        "notificationSettings/notificationSettings",
+        "settings/settings",
+        "roomDetail/roomDetail"
+      ],
+      "name": "other"
+    },
+    {
+      "root": "pages/admin/",
+      "pages": [
+        "admin/admin",
+        "adminBookings/adminBookings",
+        "adminEvents/adminEvents",
+        "adminAnnouncements/adminAnnouncements",
+        "adminUsers/adminUsers",
+        "adminFeedbacks/adminFeedbacks",
+        "adminStatistics/adminStatistics",
+        "adminOrders/adminOrders",
+        "adminProducts/adminProducts"
+      ],
+      "name": "admin"
+    }
+  ],
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#4A90D9",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/tab_home.png",
+        "selectedIconPath": "images/tab_home_active.png"
+      },
+      {
+        "pagePath": "pages/events/events",
+        "text": "活动",
+        "iconPath": "images/tab_events.png",
+        "selectedIconPath": "images/tab_events_active.png"
+      },
+      {
+        "pagePath": "pages/cafe/cafe/cafe",
+        "text": "咖啡",
+        "iconPath": "images/tab_cafe.png",
+        "selectedIconPath": "images/tab_cafe_active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "images/tab_profile.png",
+        "selectedIconPath": "images/tab_profile_active.png"
+      }
+    ]
+  },
+  "window": {
+    "navigationBarBackgroundColor": "#4A90D9",
+    "navigationBarTitleText": "青年社区",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F5F5F5"
+  },
+  "usingComponents": {
+    "skeleton": "components/skeleton/skeleton",
+    "empty-state": "components/emptyState/emptyState",
+    "error-page": "components/errorPage/errorPage",
+    "guide": "components/guide/guide",
+    "room-timeline": "components/roomTimeline/roomTimeline",
+    "toast": "components/toast/toast"
+  },
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": [
+        "booking",
+        "other"
+      ]
+    },
+    "pages/events/events": {
+      "network": "all",
+      "packages": [
+        "event",
+        "other"
+      ]
+    },
+    "pages/cafe/cafe/cafe": {
+      "network": "all",
+      "packages": [
+        "booking",
+        "other"
+      ]
+    },
+    "pages/profile/profile": {
+      "network": "all",
+      "packages": [
+        "other",
+        "admin"
+      ]
+    }
+  },
+  "sitemapLocation": "sitemap.json"
+}

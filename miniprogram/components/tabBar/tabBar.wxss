@@ -1,0 +1,90 @@
+/* tabBar.wxss — 自定义 TabBar 组件 */
+@import '../../styles/design-tokens.wxss';
+
+.tabbar-wrapper {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  z-index: 999;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  /* 暗黑模式过渡 */
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.tabbar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0 4px;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 活跃指示器线条 */
+.tabbar-item.active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 20px;
+  height: 3px;
+  background: var(--color-primary);
+  border-radius: 0 0 3px 3px;
+  transform: translateX(-50%) scaleX(0);
+  animation: tabIndicatorIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes tabIndicatorIn {
+  from { transform: translateX(-50%) scaleX(0); }
+  to { transform: translateX(-50%) scaleX(1); }
+}
+
+/* 活跃图标放大 */
+.tabbar-item.active .tabbar-icon {
+  transform: scale(1.1);
+}
+
+.tabbar-icon {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 2px;
+  transition: transform 0.2s ease;
+}
+
+.tabbar-item:active .tabbar-icon {
+  transform: scale(0.85);
+}
+
+.tabbar-label {
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+  font-weight: var(--font-weight-medium);
+  transition: color 0.3s ease;
+}
+
+.tabbar-item.active .tabbar-label {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  transform: translateY(-1px);
+}
+
+/* 安全区域 */
+.tabbar-safe-area {
+  display: none;
+}
+
+/* 暗黑主题 */
+.theme-dark .tabbar-wrapper {
+  background: var(--color-surface);
+  border-top-color: var(--color-border);
+}
+
+.theme-dark .tabbar-item.active .tabbar-label {
+  color: var(--color-primary);
+}

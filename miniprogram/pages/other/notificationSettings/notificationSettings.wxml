@@ -1,0 +1,17 @@
+<view class="page-container theme-{{_theme}} page-enter-list">
+  <view class="page-title">🔔 通知设置</view>
+  <text class="page-subtitle">管理您希望接收的推送通知类型</text>
+  <view class="settings-list fade-in-up">
+    <view class="setting-item card-press" wx:for="{{settings}}" wx:key="key" data-key="{{item.key}}" bindtap="onToggle">
+      <view class="setting-info">
+        <text class="setting-label">{{item.label}}</text>
+        <text class="setting-desc">{{item.desc}}</text>
+      </view>
+      <view class="toggle-switch {{item.enabled ? 'on' : 'off'}}"><view class="toggle-thumb"></view></view>
+    </view>
+  </view>
+  <view class="settings-tip fade-in-up" style="animation-delay:0.1s">
+    <text class="tip-icon">💡</text>
+    <text class="tip-text">通知通过微信订阅消息推送，请确保在微信设置中允许本小程序发送通知。</text>
+  </view>
+</view>

@@ -1,0 +1,21 @@
+<!-- 下单成功页 v1.1 — 交错入场动画 -->
+<view class="page-container theme-{{_theme}}">
+  <view class="success-container">
+    <view class="success-icon bounce-in">✅</view>
+    <text class="success-title fade-in-up" style="animation-delay:0.1s">下单成功</text>
+
+    <view class="pickup-code-section scale-in" style="animation-delay:0.2s">
+      <text class="pickup-label">取餐码</text>
+      <text class="pickup-code">{{pickupCode}}</text>
+    </view>
+
+    <text class="success-desc fade-in-up" style="animation-delay:0.3s">
+      共 {{amount}} 积分 · 请到咖啡店柜台出示取餐码取餐
+    </text>
+
+    <view class="success-actions fade-in-up" style="animation-delay:0.4s">
+      <button class="action-btn primary" bindtap="goToMyOrders">查看我的订单</button>
+      <button class="action-btn secondary" bindtap="goBackToCafe">返回咖啡菜单</button>
+    </view>
+  </view>
+</view>

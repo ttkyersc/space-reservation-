@@ -1,0 +1,84 @@
+<!-- room-timeline v4.0 — 横向甘特图 -->
+<view class="room-timeline">
+  <!-- 房间头部 -->
+  <view class="room-header">
+    <view class="room-header-left">
+      <text class="room-icon">🏢</text>
+      <view class="room-info">
+        <text class="room-name">{{roomName}}</text>
+        <text class="room-capacity" wx:if="{{capacity}}">👥 {{capacity}}人</text>
+        <text class="room-booking-summary" wx:if="{{_displayCount > 0}}">📅 已有 {{_displayCount}} 个预约</text>
+      </view>
+    </view>
+    <view class="room-header-right {{_displayCount > 0 ? 'busy' : 'free'}}">
+      <text class="status-badge-dot"></text>
+      <text class="status-badge-label">
+        {{_displayCount > 0 ? '已有' + _displayCount + '个预约' : '可预约'}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 甘特图：横向滚动 -->
+  <scroll-view class="gantt-scroll" scroll-x scroll-left="{{_scrollLeft}}" enhanced show-scrollbar="{{false}}" bindscroll="onGanttScroll">
+    <view class="gantt-body" id="ganttBody">
+      
+      <!-- 时间标签行 -->
+      <view class="gantt-time-row">
+        <view
+          class="gantt-time-cell"
+          wx:for="{{_displaySlots}}" wx:for-item="slot" wx:key="time"
+        >
+          <text class="gantt-time-text {{slot._isHour ? 'hour' : ''}}">{{slot.time}}</text>
+        </view>
+      </view>
+      
+      <!-- 时段网格行（背景网格，每个格子可点击预约） -->
+      <view class="gantt-slots-row">
+        <view
+          class="gantt-slot"
+          wx:for="{{_displaySlots}}" wx:for-item="slot" wx:key="time"
+          data-slot="{{slot}}"
+          catchtap="onSlotTap"
+        >
+          <view class="slot-block">
+            <text class="slot-label">{{slot.time}}</text>
+          </view>
+        </view>
+
+        <!-- 预约持续条（精确像素定位，叠加在网格上方） -->
+        <view
+          class="booking-bar"
+          wx:for="{{_bookingBars}}" wx:for-item="bar" wx:key="startTime"
+          style="left: {{bar.left}}px; width: {{bar.width}}px;"
+          data-bar="{{bar}}"
+          catchtap="onBarTap"
+        >
+          <text class="booking-bar-label">📌 {{bar.userName}}</text>
+        </view>
+        
+        <!-- 当前时间线 -->
+        <view class="current-time-line" style="left: {{_currentTimeLeft}}px"></view>
+      </view>
+      
+    </view>
+  </scroll-view>
+  
+  <!-- 底部：图例 + 提示 -->
+  <view class="gantt-footer">
+    <view class="gantt-legend">
+      <view class="legend-item">
+        <view class="legend-dot free"></view>
+        <text class="legend-text">空闲</text>
+      </view>
+      <view class="legend-item">
+        <view class="legend-dot booked"></view>
+        <text class="legend-text">已预约</text>
+      </view>
+      <view class="legend-item">
+        <view class="current-time-marker"></view>
+        <text class="legend-text">现在</text>
+      </view>
+    </view>
+    <text class="gantt-hint">← 滑动查看全部时段 →</text>
+  </view>
+</view>

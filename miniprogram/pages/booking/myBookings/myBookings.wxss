@@ -1,0 +1,197 @@
+/* 我的预约 wxss — v3.0 美化版 */
+@import '../../../styles/design-tokens.wxss';
+
+/* ===== 统计条 ===== */
+.booking-stats {
+  display: flex;
+  align-items: center;
+  margin: var(--spacing-md) var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.stat-num {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+  animation: countUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+.stat-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--color-border);
+}
+
+/* ===== 预约列表 ===== */
+.booking-list {
+  padding-bottom: 40px;
+}
+
+.booking-item {
+  display: flex;
+  background: var(--color-surface);
+  margin: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-md);
+  animation: fadeInUp 0.35s ease forwards;
+  opacity: 0;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.booking-item:active {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* 日期徽章 */
+.booking-left {
+  margin-right: var(--spacing-lg);
+  flex-shrink: 0;
+}
+
+.booking-date-badge {
+  width: 52px;
+  height: 60px;
+  background: var(--color-primary-lighter);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-primary-light);
+}
+
+.booking-date-month {
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.booking-date-day {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  line-height: 1.2;
+}
+
+/* 中间内容 */
+.booking-center {
+  flex: 1;
+  min-width: 0;
+}
+
+.booking-time {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.booking-purpose {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  display: block;
+  margin-bottom: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.booking-room {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-disabled);
+  display: block;
+}
+
+/* 右侧 */
+.booking-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-sm);
+  margin-left: var(--spacing-md);
+  flex-shrink: 0;
+}
+
+.booking-status-tag {
+  font-size: var(--font-size-xs);
+  padding: 3px 10px;
+  border-radius: var(--radius-round);
+  font-weight: var(--font-weight-medium);
+}
+
+.tag-active { background: var(--color-primary-light); color: var(--color-primary); }
+.tag-completed { background: var(--color-success-light); color: var(--color-success); }
+.tag-cancelled { background: var(--color-border-light); color: var(--color-text-tertiary); }
+.tag-noshow { background: var(--color-danger-light); color: var(--color-danger); }
+
+.booking-cancel-btn {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  background: transparent;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-round);
+  padding: 2px 12px;
+  transition: all var(--transition-fast);
+}
+
+.booking-cancel-btn:active {
+  background: var(--color-danger-light);
+}
+
+/* 操作按钮组（签到 + 取消） */
+.booking-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.booking-checkin-btn {
+  font-size: var(--font-size-xs);
+  color: #fff;
+  background: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-round);
+  padding: 2px 12px;
+  transition: all var(--transition-fast);
+}
+
+.booking-checkin-btn:active {
+  opacity: 0.8;
+}
+
+.theme-dark .booking-checkin-btn {
+  background: var(--color-primary-light);
+}
+
+/* ===== 暗黑主题适配 ===== */
+.theme-dark .booking-date-badge {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary-light);
+}
+
+.theme-dark .tag-active { background: var(--color-primary-light); }
+.theme-dark .tag-completed { background: var(--color-success-light); }
+.theme-dark .tag-cancelled { background: var(--color-surface-secondary); }
+.theme-dark .tag-noshow { background: var(--color-danger-light); }

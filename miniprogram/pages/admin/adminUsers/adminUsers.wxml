@@ -1,0 +1,62 @@
+<!-- 用户管理 v3.1 — 移除搜索框（不开放用户搜索） -->
+<view class="page-container theme-{{_theme}} page-enter-admin">
+  <skeleton wx:if="{{_loading}}" type="list" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  <view wx:else>
+    <view
+      class="user-item fade-in-up card-press"
+      wx:for="{{users}}" wx:key="_id"
+      style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+    >
+      <view class="user-info">
+        <view class="user-avatar">
+          <text class="user-avatar-text">{{item._avatarText}}</text>
+        </view>
+        <view class="user-detail">
+          <text class="user-name">{{item.nickName || '未知'}}</text>
+          <text class="user-meta">积分: {{item.points}} · 状态: {{item.status}}</text>
+        </view>
+      </view>
+      <view class="user-actions">
+        <button class="small-btn" data-id="{{item._id}}" data-name="{{item.nickName}}" bindtap="onAdjustPoints">调积分</button>
+        <button class="small-btn danger" wx:if="{{item.status === 'frozen'}}" data-id="{{item._id}}" bindtap="onUnfreeze">解冻</button>
+      </view>
+    </view>
+
+    <view class="load-more {{_loadingMore ? 'loading' : ''}}" wx:if="{{hasMore && users.length > 0}}">
+      <view class="load-more-spinner" wx:if="{{_loadingMore}}"></view>
+      <text class="load-more-text">{{_loadingMore ? '加载中...' : '上拉加载更多'}}</text>
+    </view>
+    <view class="load-more" wx:if="{{!hasMore && users.length > 0}}">
+      <text class="load-more-text">— 已显示全部记录 —</text>
+    </view>
+
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="general" />
+
+    <!-- 积分调整弹窗 -->
+    <view class="modal-overlay" wx:if="{{showPointsModal}}" catchtouchmove="preventDefault">
+      <view class="modal-content scale-in">
+        <text class="modal-title">调整积分</text>
+        <text class="modal-tip">{{pointsUserName}} · 正数加分，负数扣分</text>
+        <input class="modal-input" type="text" placeholder="输入积分值" value="{{pointsInput}}" bindinput="onPointsInput" />
+        <view class="modal-buttons">
+          <button class="modal-btn cancel" bindtap="onPointsCancel">取消</button>
+          <button class="modal-btn confirm" bindtap="onPointsConfirm">确认</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 管理密码弹窗 -->
+    <view class="modal-overlay" wx:if="{{showPasswordModal}}" catchtouchmove="preventDefault">
+      <view class="modal-content scale-in">
+        <text class="modal-title">🔒 输入管理密码</text>
+        <text class="modal-tip">给 {{passwordUserName}} {{pointsValue > 0 ? '+' : ''}}{{pointsValue}} 积分</text>
+        <input class="modal-input" type="password" placeholder="输入管理密码" value="{{passwordInput}}" bindinput="onPasswordInput" />
+        <view class="modal-buttons">
+          <button class="modal-btn cancel" bindtap="onPasswordCancel">取消</button>
+          <button class="modal-btn confirm" bindtap="onPasswordConfirm">确认</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

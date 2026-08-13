@@ -1,0 +1,28 @@
+<!-- 活动管理 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-admin">
+  <skeleton wx:if="{{_loading}}" type="list" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  <view wx:else>
+    <view
+      class="admin-event-item fade-in-up card-press"
+      wx:for="{{events}}" wx:key="_id"
+      style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+    >
+      <view class="event-content">
+        <text class="event-title">{{item.title}}</text>
+        <text class="event-meta">{{item.registrations}}/{{item.quota}}人 · {{item.category}}</text>
+      </view>
+      <button class="delete-btn" data-id="{{item._id}}" bindtap="onDelete">删除</button>
+    </view>
+
+    <view class="load-more {{_loadingMore ? 'loading' : ''}}" wx:if="{{hasMore && events.length > 0}}">
+      <view class="load-more-spinner" wx:if="{{_loadingMore}}"></view>
+      <text class="load-more-text">{{_loadingMore ? '加载中...' : '上拉加载更多'}}</text>
+    </view>
+    <view class="load-more" wx:if="{{!hasMore && events.length > 0}}">
+      <text class="load-more-text">— 已显示全部记录 —</text>
+    </view>
+
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="event" />
+  </view>
+</view>

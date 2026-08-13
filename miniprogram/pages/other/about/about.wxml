@@ -1,0 +1,31 @@
+<view class="page-container theme-{{_theme}} page-enter-detail">
+  <view class="about-header fade-in-up">
+    <image src="/images/logo.png" class="about-logo" mode="aspectFit" />
+    <text class="about-app-name">青年社区</text>
+    <text class="about-version">{{version}}</text>
+  </view>
+  <view class="about-card fade-in-up card-press" style="animation-delay: 0.1s">
+    <text class="about-section-title">📖 关于青年社区</text>
+    <text class="about-desc">青年社区是一个为青年群体打造的综合性社区服务平台，提供会议室预约、活动组织、公告通知等便捷功能，旨在促进社区成员之间的交流与协作。</text>
+  </view>
+  <view class="about-card fade-in-up card-press" style="animation-delay: 0.15s">
+    <text class="about-section-title">✨ 主要功能</text>
+    <view class="about-features">
+      <view class="feature-item"><text class="feature-icon">📅</text><text class="feature-text">会议室预约 — 便捷预约，签到积分</text></view>
+      <view class="feature-item"><text class="feature-icon">🎉</text><text class="feature-text">活动组织 — 发布活动，报名参与</text></view>
+      <view class="feature-item"><text class="feature-icon">📢</text><text class="feature-text">公告通知 — 实时推送，信息触达</text></view>
+      <view class="feature-item"><text class="feature-icon">🏆</text><text class="feature-text">积分体系 — 签到打卡，积分奖励</text></view>
+    </view>
+  </view>
+  <view class="about-card fade-in-up card-press" style="animation-delay: 0.2s">
+    <text class="about-section-title">📞 联系我们</text>
+    <view class="contact-row" data-text="admin@youthcommunity.com" bindtap="copyText">
+      <text class="contact-label">邮箱</text><text class="contact-value">admin@youthcommunity.com</text><text class="contact-copy">复制</text>
+    </view>
+    <view class="divider-gradient"></view>
+    <view class="contact-row"><text class="contact-label">微信</text><text class="contact-value">青年社区小助手</text></view>
+    <view class="divider-gradient"></view>
+    <view class="contact-row"><text class="contact-label">版本</text><text class="contact-value">{{version}}</text></view>
+  </view>
+  <view class="about-footer"><text class="about-footer-text">青年社区 · 让社区生活更美好</text></view>
+</view>

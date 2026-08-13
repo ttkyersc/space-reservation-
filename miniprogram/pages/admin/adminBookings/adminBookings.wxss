@@ -1,0 +1,144 @@
+/* 预约管理 wxss — v3.1 增加房间名/日期筛选/状态标签样式 */
+@import '../../../styles/design-tokens.wxss';
+
+/* ===== 日期筛选栏 ===== */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-lg);
+}
+.filter-picker {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 10px var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+}
+.filter-picker.empty .filter-label { color: var(--color-text-placeholder); }
+.filter-label {
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+}
+.filter-arrow {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+.filter-clear {
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius-round);
+  padding: 8px 16px;
+  border: none;
+  line-height: 1.4;
+}
+.filter-clear::after { border: none; }
+
+/* ===== 状态筛选 tabs ===== */
+.status-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-lg) var(--spacing-sm);
+}
+.status-filter-tab {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-round);
+  padding: 6px 14px;
+  transition: all var(--transition-fast);
+}
+.status-filter-tab.active {
+  color: #fff;
+  background: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-booking-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  margin: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  animation: fadeInUp 0.3s ease forwards;
+  opacity: 0;
+}
+
+.booking-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.booking-top {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: 4px;
+}
+
+.booking-date {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.booking-time {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+}
+
+.booking-room {
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+  display: block;
+  margin: 2px 0;
+}
+
+.booking-user {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  display: block;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.booking-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: var(--spacing-md);
+}
+
+.action-btn {
+  font-size: var(--font-size-xs);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-round);
+  padding: 4px 12px;
+  border: none;
+  transition: opacity var(--transition-fast);
+}
+
+.action-btn:active { opacity: 0.8; }
+
+.action-btn.cancel {
+  background: transparent;
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+.tag-active { background: var(--color-primary-light); color: var(--color-primary); padding: 2px 8px; border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
+.tag-completed { background: var(--color-success-light); color: var(--color-success); padding: 2px 8px; border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
+.tag-cancelled { background: var(--color-border-light); color: var(--color-text-tertiary); padding: 2px 8px; border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
+.tag-noshow { background: var(--color-danger-light); color: var(--color-danger); padding: 2px 8px; border-radius: var(--radius-sm); font-size: var(--font-size-sm); }

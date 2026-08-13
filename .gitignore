@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+cloudfunctions/*/node_modules/
+miniprogram_npm/
+
+# Build outputs
+dist/
+build/
+*.map
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# WeChat DevTools
+project.config.json.bak
+
+# Environment
+.env
+.env.local
+
+# Temp
+*.pyc
+__pycache__/
+
+# Database export (包含用户敏感数据)
+database_export-*.json

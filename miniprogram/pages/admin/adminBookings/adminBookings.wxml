@@ -1,0 +1,56 @@
+<!-- 预约管理 v3.1 — 增加房间名显示 + 日期筛选 + 加载更多 -->
+<view class="page-container theme-{{_theme}} page-enter-admin">
+  <skeleton wx:if="{{_loading}}" type="list" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  <view wx:else>
+    <!-- 日期筛选 -->
+    <view class="filter-bar">
+      <picker mode="date" value="{{filterDate}}" bindchange="onFilterDateChange">
+        <view class="filter-picker {{filterDate ? '' : 'empty'}}">
+          <text class="filter-label">{{filterDate || '全部日期'}}</text>
+          <text class="filter-arrow">▾</text>
+        </view>
+      </picker>
+      <button class="filter-clear" wx:if="{{filterDate}}" bindtap="onClearFilter">清除</button>
+    </view>
+
+    <!-- 状态筛选 -->
+    <view class="status-filter-tabs">
+      <view
+        class="status-filter-tab {{filterStatus === item.value ? 'active' : ''}}"
+        wx:for="{{statusOptions}}" wx:key="value"
+        data-status="{{item.value}}" bindtap="onFilterStatusChange"
+      >{{item.label}}</view>
+    </view>
+
+    <view
+      class="admin-booking-item fade-in-up card-press"
+      wx:for="{{bookings}}" wx:key="_id"
+      style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+    >
+      <view class="booking-content">
+        <view class="booking-top">
+          <text class="booking-date">{{item.date}}</text>
+          <text class="booking-time">{{item.startTime}}-{{item.endTime}}</text>
+        </view>
+        <text class="booking-room">🏢 {{item.roomName || '会议室'}}</text>
+        <text class="booking-user">{{item.userName}} - {{item.purpose}}</text>
+      </view>
+      <view class="booking-actions">
+        <text class="tag tag-{{item.status}}">{{item.status}}</text>
+        <button class="action-btn" wx:if="{{item.status === 'active'}}" data-id="{{item._id}}" bindtap="onCheckIn">签到</button>
+        <button class="action-btn cancel" wx:if="{{item.status === 'active'}}" data-id="{{item._id}}" bindtap="onCancel">取消</button>
+      </view>
+    </view>
+
+    <view class="load-more {{_loadingMore ? 'loading' : ''}}" wx:if="{{hasMore && bookings.length > 0}}">
+      <view class="load-more-spinner" wx:if="{{_loadingMore}}"></view>
+      <text class="load-more-text">{{_loadingMore ? '加载中...' : '上拉加载更多'}}</text>
+    </view>
+    <view class="load-more" wx:if="{{!hasMore && bookings.length > 0}}">
+      <text class="load-more-text">— 已显示全部记录 —</text>
+    </view>
+
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="booking" />
+  </view>
+</view>

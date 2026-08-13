@@ -1,0 +1,12 @@
+<view class="page-container theme-{{_theme}} page-enter-detail">
+  <view class="policy-content fade-in-up">
+    <text class="policy-title">隐私政策</text>
+    <text class="policy-updated">更新日期：2024年1月1日</text>
+    <view class="policy-section"><text class="policy-section-title">一、信息收集</text><text class="policy-text">我们收集您的以下信息以提供更好的服务：昵称、头像（来自微信授权）、微信OpenID（用于身份识别）、预约记录、活动报名记录、积分记录等。</text></view>
+    <view class="policy-section"><text class="policy-section-title">二、信息使用</text><text class="policy-text">我们收集的信息仅用于：提供会议室预约、活动报名、公告通知等核心功能；积分计算与发放；改善和优化服务体验。我们不会将您的个人信息用于任何与本服务无关的目的。</text></view>
+    <view class="policy-section"><text class="policy-section-title">三、信息存储</text><text class="policy-text">您的信息存储在微信云开发数据库中，我们采取合理的安全措施保护您的个人信息安全。您可以在个人中心查看和修改您的信息。</text></view>
+    <view class="policy-section"><text class="policy-section-title">四、信息共享</text><text class="policy-text">我们不会向第三方共享您的个人信息，除非法律法规要求或获得您的明确同意。</text></view>
+    <view class="policy-section"><text class="policy-section-title">五、您的权利</text><text class="policy-text">您有权查看、修改、删除您的个人信息，您也可以通过「设置」页面联系我们进行账户注销。</text></view>
+    <view class="policy-footer"><text class="policy-footer-text">青年社区 · 隐私保护承诺</text></view>
+  </view>
+</view>

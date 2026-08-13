@@ -1,0 +1,404 @@
+/* ============================================
+   components.wxss — 通用组件样式
+   从 app.wxss 中拆分，减轻主文件体积
+   ============================================ */
+
+/* ===== 卡片 ===== */
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin: var(--spacing-md) var(--spacing-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* ===== 页面容器 ===== */
+.page-container {
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding-bottom: 100px;
+  font-family: var(--font-family);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+}
+
+/* ===== 页面标题 ===== */
+.page-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  padding: var(--spacing-lg);
+}
+
+/* ===== 主按钮 ===== */
+.btn-primary {
+  background: var(--color-primary-gradient);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-round);
+  padding: 12px 32px;
+  text-align: center;
+  font-size: var(--font-size-lg);
+  border: none;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+.btn-primary:active {
+  opacity: 0.85;
+  transform: scale(0.97);
+}
+
+/* ===== 次要按钮 ===== */
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border-radius: var(--radius-md);
+  padding: 12px 32px;
+  text-align: center;
+  font-size: var(--font-size-lg);
+  border: 1px solid var(--color-primary);
+  transition: opacity var(--transition-fast), border-color var(--transition-fast);
+}
+.btn-secondary:active {
+  opacity: 0.75;
+}
+
+/* ===== 危险按钮 ===== */
+.btn-danger {
+  background: var(--color-danger);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-md);
+  padding: 12px 32px;
+  text-align: center;
+  font-size: var(--font-size-base);
+  border: none;
+  transition: opacity var(--transition-fast);
+}
+.btn-danger:active {
+  opacity: 0.8;
+}
+
+/* ===== 浮动按钮 ===== */
+.fab {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: calc(55px + env(safe-area-inset-bottom, 0px));
+  width: 56px;
+  height: 56px;
+  background: #4A90D9;
+  color: #FFFFFF;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: transform var(--transition-fast);
+}
+.fab:active {
+  transform: scale(0.92);
+}
+.fab-icon {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+.fab-label {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+/* ===== 标签 ===== */
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+}
+.tag-primary {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+.tag-success {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+.tag-warning {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+}
+.tag-danger {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+/* ===== 列表项 ===== */
+.list-item {
+  display: flex;
+  align-items: center;
+  padding: 14px var(--spacing-lg);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ===== 搜索框 ===== */
+.search-input {
+  margin: var(--spacing-md) var(--spacing-lg);
+  padding: 10px var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-base);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.search-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+/* ===== 表单 ===== */
+.form-input {
+  padding: 12px var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.form-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+.form-textarea {
+  padding: 12px var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  width: 100%;
+  min-height: 100px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.form-textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+.form-label {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-sm);
+  display: block;
+}
+.form-group {
+  margin-bottom: var(--spacing-xl);
+}
+.form-row {
+  display: flex;
+  gap: var(--spacing-md);
+}
+.form-half {
+  flex: 1;
+}
+
+/* ===== 分割线 ===== */
+.divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--spacing-lg) 0;
+}
+.divider-gradient {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-border), var(--color-primary), var(--color-border), transparent);
+  margin: var(--spacing-lg) 0;
+  opacity: 0.6;
+}
+
+/* ===== 提示文字 ===== */
+.tip-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-warning);
+}
+
+/* ===== 空状态占位 ===== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 40px;
+}
+.empty-state .empty-icon {
+  font-size: 60px;
+  margin-bottom: 20px;
+  animation: iconBreathe 3s ease-in-out infinite;
+}
+.empty-state .empty-text {
+  font-size: var(--font-size-base);
+  color: var(--color-text-tertiary);
+  text-align: center;
+  line-height: 1.6;
+}
+.empty-state .empty-action {
+  margin-top: var(--spacing-xl);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-round);
+  padding: 8px 24px;
+  font-size: var(--font-size-base);
+}
+
+/* ===== 加载更多 ===== */
+.load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl) 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+}
+.load-more.loading {
+  color: var(--color-primary);
+}
+.load-more-text {
+  margin-left: var(--spacing-sm);
+}
+.load-more-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: var(--radius-full);
+  animation: loadMoreSpin 0.8s linear infinite;
+}
+
+/* ===== 导航栏占位 ===== */
+.navbar-placeholder {
+  height: 44px;
+  background: var(--navbar-bg);
+  transition: background-color 0.35s ease;
+}
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-round);
+  transition: background-color 0.35s ease;
+}
+
+/* ===== 图片 ===== */
+img, image {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ===== 交互动画类 ===== */
+.stagger-fade-in {
+  opacity: 0;
+  animation: fadeInUp 0.35s ease forwards;
+}
+
+/* 点击涟漪效果 */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+.ripple::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-full);
+  transform: translate(-50%, -50%);
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1), height 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+  pointer-events: none;
+}
+.ripple:active::after {
+  width: 250%;
+  padding-bottom: 250%;
+  opacity: 1;
+  transition: 0s;
+}
+
+/* 按钮点击缩放 */
+.btn-press {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast) !important;
+}
+.btn-press:active {
+  transform: scale(0.95) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* 列表项点击高亮 */
+.list-item-press {
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+.list-item-press:active {
+  background: var(--color-bg-secondary);
+  transform: scale(0.98);
+}
+
+/* 卡片按压增强 */
+.card-press {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast) !important;
+}
+.card-press:active {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 6px 20px rgba(74, 144, 217, 0.18) !important;
+}
+
+/* 菜单箭头滑动暗示 */
+.menu-arrow-hint {
+  transition: transform var(--transition-fast);
+}
+.menu-item:active .menu-arrow-hint {
+  transform: translateX(4px);
+}
+
+/* ===== 页面差异化入场 ===== */
+.page-enter-home {
+  animation: slideUpSpring 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.page-enter-list {
+  animation: fadeInUp 0.35s ease forwards;
+}
+.page-enter-form {
+  animation: slideInRightEnhanced 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.page-enter-detail {
+  animation: scaleIn 0.35s ease forwards;
+}
+.page-enter-profile {
+  animation: slideInBottom 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.page-enter-admin {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+/* ===== 骨架屏→内容平滑过渡 ===== */
+.content-enter {
+  animation: fadeInUp 0.35s ease forwards;
+}
+
+/* ===== 暗黑主题适配 ===== */
+.theme-dark .slot-breathe {
+  animation: slotBreatheDark 4s ease-in-out infinite;
+}
+@keyframes slotBreatheDark {
+  0%, 100% { background: #2A2A2A; border-color: #3A3A3A; }
+  50% { background: #1A3A2A; border-color: #2E7D32; }
+}

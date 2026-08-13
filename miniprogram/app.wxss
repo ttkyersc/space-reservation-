@@ -1,0 +1,195 @@
+/* ============================================
+   app.wxss — 全局样式
+   v4.0 重构：拆分动画和组件样式到独立文件
+   ============================================ */
+
+/* 导入设计系统 Token */
+@import './styles/design-tokens.wxss';
+
+/* 导入全局动画定义 */
+@import './styles/animations.wxss';
+
+/* 导入通用组件样式 */
+@import './styles/components.wxss';
+
+/* ============================================
+   1. 页面基础
+   ============================================ */
+
+/* 全局默认字体 & 颜色 */
+page {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  line-height: var(--line-height-normal);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* 暗黑模式平滑过渡 */
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* 小程序默认样式重置 */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+button::after {
+  border: none;
+}
+
+/* 输入框 */
+input, textarea {
+  font-family: var(--font-family);
+  color: var(--color-text-primary);
+}
+input::placeholder, textarea::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+/* ============================================
+   2. 全局过渡（暗黑模式平滑切换）
+   ============================================ */
+
+/* 所有元素平滑过渡暗黑模式 */
+view, text, image, button, input, textarea, scroll-view, cover-view, cover-image {
+  transition: background-color 0.35s ease,
+              color 0.35s ease,
+              border-color 0.35s ease,
+              box-shadow 0.35s ease;
+}
+
+/* 不需要过渡背景的元素 */
+.no-theme-transition {
+  transition: none !important;
+}
+
+/* ============================================
+   3. 自定义 Toast 组件样式
+   ============================================ */
+
+/* Toast 容器（固定定位，顶部滑入） */
+.toast-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding-top: 60px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 12px 24px;
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  transform: translateY(-120%);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: auto;
+  max-width: 80%;
+}
+
+.toast.show {
+  transform: translateY(0);
+}
+
+.toast.toast-success {
+  background: var(--color-success);
+  color: #FFFFFF;
+}
+
+.toast.toast-error {
+  background: var(--color-danger);
+  color: #FFFFFF;
+}
+
+.toast.toast-warning {
+  background: var(--color-warning);
+  color: #FFFFFF;
+}
+
+.toast.toast-info {
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.toast-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.toast-text {
+  flex: 1;
+}
+
+/* Toast 进度条 */
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 0 0 999px 999px;
+  animation: toastProgress 2.5s linear forwards;
+}
+
+@keyframes toastProgress {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+/* ============================================
+   4. Toggle 开关样式
+   ============================================ */
+
+.toggle-switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--radius-round);
+  background: var(--color-text-disabled);
+  transition: background 0.25s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.toggle-switch.on {
+  background: var(--color-primary);
+}
+
+.toggle-switch .toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.toggle-switch.on .toggle-thumb {
+  transform: translateX(20px);
+  box-shadow: 0 2px 6px rgba(74, 144, 217, 0.3);
+}
+
+/* ============================================
+   5. 当前时间指示（甘特图）
+   ============================================ */
+.current-time-indicator {
+  position: relative;
+}

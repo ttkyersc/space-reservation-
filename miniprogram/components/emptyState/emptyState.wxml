@@ -1,0 +1,12 @@
+<view class="empty-state fade-in-up">
+  <view class="empty-icon-wrapper">
+    <text class="empty-icon">{{iconMap[type]}}</text>
+    <text class="empty-icon-decor">{{decorIcon[type]}}</text>
+    <text class="empty-icon-decor2" wx:if="{{type === 'noData'}}">⭐</text>
+    <text class="empty-icon-decor2 right" wx:if="{{type === 'noResult'}}">🔍</text>
+    <text class="empty-icon-decor2 bottom" wx:if="{{type === 'noNetwork'}}">🌐</text>
+    <text class="empty-icon-decor2 left" wx:if="{{type === 'noLogin'}}">🔑</text>
+  </view>
+  <text class="empty-text">{{_displayText}}</text>
+  <button class="empty-action pulse-glow" wx:if="{{actionText}}" bindtap="onAction">{{actionText}}</button>
+</view>

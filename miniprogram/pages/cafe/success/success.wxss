@@ -1,0 +1,79 @@
+/* 下单成功页样式 */
+.success-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 32px 40px;
+}
+.success-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+.success-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 32px;
+}
+.pickup-code-section {
+  background: linear-gradient(135deg, #6B4226, #8B5E3C);
+  padding: 24px 48px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.pickup-label {
+  font-size: 14px;
+  color: rgba(255,255,255,0.8);
+  display: block;
+  margin-bottom: 8px;
+}
+.pickup-code {
+  font-size: 48px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 8px;
+  animation: codeReveal 0.5s ease-out;
+}
+@keyframes codeReveal {
+  from { letter-spacing: 20px; opacity: 0; }
+  to { letter-spacing: 8px; opacity: 1; }
+}
+.success-desc {
+  font-size: 14px;
+  color: #999;
+  text-align: center;
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+.success-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.action-btn {
+  width: 100%;
+  padding: 12px 0;
+  border-radius: 24px;
+  font-size: 16px;
+  border: none;
+  line-height: 1.8;
+}
+.action-btn::after { border: none; }
+.action-btn.primary {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+.action-btn.secondary {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+}
+
+.theme-dark .action-btn.primary {
+  background: var(--color-primary);
+}
+.theme-dark .action-btn.secondary {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-tertiary);
+}

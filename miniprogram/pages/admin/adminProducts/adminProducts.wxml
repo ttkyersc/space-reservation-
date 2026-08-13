@@ -1,0 +1,40 @@
+<!-- 咖啡商品管理页 v1.0 -->
+<view class="page-container theme-{{_theme}}">
+  <skeleton wx:if="{{_loading}}" type="list" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+
+  <view wx:else>
+    <view class="product-list">
+      <view
+        class="product-item fade-in-up"
+        wx:for="{{products}}" wx:key="_id"
+        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      >
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <text class="product-category">{{item.categoryLabel || item.category}}</text>
+          <text class="product-price">{{item.price}} 积分</text>
+        </view>
+        <view class="product-status">
+          <text class="status-tag {{item.status === 'online' ? 'online' : 'offline'}}">
+            {{item.status === 'online' ? '🟢 正常售卖' : '🔴 已售完'}}
+          </text>
+          <button
+            class="toggle-btn {{item.status === 'online' ? 'offline-btn' : 'online-btn'}}"
+            data-id="{{item._id}}"
+            data-status="{{item.status}}"
+            bindtap="onToggleStatus"
+          >
+            {{item.status === 'online' ? '设为售完' : '重新上架'}}
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="general" />
+
+    <view class="tip-section">
+      <text class="tip-text">📝 提示：新增商品请联系开发者操作数据库（coffee_products 集合）</text>
+    </view>
+  </view>
+</view>

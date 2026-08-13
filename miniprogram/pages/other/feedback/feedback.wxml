@@ -1,0 +1,36 @@
+<!-- 反馈页 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-form">
+  
+  <view class="form-card fade-in-up card-press">
+    <text class="form-card-title">💬 反馈建议</text>
+    <text class="form-card-subtitle">你的反馈是我们改进的动力</text>
+    
+    <!-- 反馈类型 -->
+    <view class="form-group">
+      <text class="form-label">反馈类型</text>
+      <picker mode="selector" range="{{types}}" bindchange="onTypeChange">
+        <view class="form-input">
+          <text class="form-input-text">{{_typeDisplay}}</text>
+          <text class="form-input-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+    
+    <!-- 反馈内容 -->
+    <view class="form-group">
+      <text class="form-label">反馈内容 <text class="required">*</text></text>
+      <textarea class="form-textarea" placeholder="请详细描述您的问题或建议（最多500字）" maxlength="500" bindinput="onContentInput" />
+      <text class="char-count">{{charCount}}/500</text>
+    </view>
+    
+    <!-- 联系方式 -->
+    <view class="form-group">
+      <text class="form-label">联系方式（可选）</text>
+      <input class="form-input" placeholder="手机号或微信号，方便我们联系你" bindinput="onContactInput" />
+    </view>
+    
+    <!-- 提交按钮 -->
+    <button class="btn-primary ripple submit-btn" bindtap="onSubmit">提交反馈</button>
+  </view>
+  
+</view>

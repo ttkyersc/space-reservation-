@@ -1,0 +1,53 @@
+<!-- 我的咖啡订单页 v1.0 -->
+<view class="page-container theme-{{_theme}}">
+  <skeleton wx:if="{{_loading}}" type="list" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+
+  <view wx:else>
+    <!-- 状态筛选 -->
+    <view class="status-tabs">
+      <view
+        class="status-tab {{currentStatus === item.value ? 'active' : ''}}"
+        wx:for="{{statusTabs}}" wx:key="value"
+        data-value="{{item.value}}" bindtap="onStatusChange"
+      >{{item.label}}</view>
+    </view>
+
+    <!-- 订单列表 -->
+    <view class="order-list">
+      <view
+        class="order-card fade-in-up"
+        wx:for="{{filteredOrders}}" wx:key="_id"
+        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      >
+        <view class="order-header">
+          <text class="order-status status-{{item.status}}">
+            {{item.status === 'pending' ? '🟢 待取餐' : item.status === 'picked' ? '✅ 已取餐' : '❌ 已取消'}}
+          </text>
+          <text class="order-code">取餐码: {{item.pickupCode}}</text>
+        </view>
+
+        <view class="order-items">
+          <text class="order-item-text" wx:for="{{item.items}}" wx:key="productId">
+            {{item.name}} × {{item.quantity}}
+          </text>
+        </view>
+
+        <view class="order-footer">
+          <view class="order-meta">
+            <text class="order-time">{{item._createTime}}</text>
+            <text class="order-amount">{{item.totalAmount}} 积分</text>
+          </view>
+          <button
+            class="cancel-btn"
+            wx:if="{{item._canCancel}}"
+            data-id="{{item._id}}"
+            bindtap="onCancelOrder"
+          >取消订单</button>
+        </view>
+      </view>
+    </view>
+
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="general" />
+  </view>
+</view>

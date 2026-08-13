@@ -1,0 +1,41 @@
+<!-- 手机号绑定页 v3.1 — 手动输入手机号模式 -->
+<view class="page-container theme-{{_theme}}">
+  <view class="bind-container">
+    <view class="bind-icon">📱</view>
+    <text class="bind-title">绑定/修改手机号</text>
+    <text class="bind-desc" wx:if="{{!currentPhone}}">请填写手机号，用于取餐核验</text>
+    <text class="bind-desc" wx:else>当前绑定手机号：{{currentPhone}}
+      <text class="bind-desc-sub">如需更换，请直接修改下方号码</text>
+    </text>
+
+    <!-- 手动输入模式 -->
+    <view class="manual-form">
+      <input
+        class="phone-input"
+        type="number"
+        maxlength="11"
+        placeholder="请输入11位手机号"
+        value="{{phoneInput}}"
+        bindinput="onPhoneInput"
+        disabled="{{binding}}"
+      />
+      <button
+        class="bind-btn"
+        catchtap="onManualBind"
+        wx:if="{{!binding}}"
+      >
+        确认绑定
+      </button>
+    </view>
+
+    <view class="bind-loading" wx:if="{{binding}}">
+      <text>绑定中...</text>
+    </view>
+
+    <text class="bind-tip" wx:if="{{error}}">{{error}}</text>
+
+    <view class="bind-footer">
+      <text class="bind-footer-text">你的手机号仅用于取餐核验，不会用于其他用途</text>
+    </view>
+  </view>
+</view>

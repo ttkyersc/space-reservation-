@@ -1,0 +1,8 @@
+<!-- 自定义 Toast 组件 v1.0 -->
+<view class="toast-container" wx:if="{{_visible}}">
+  <view class="toast toast-{{type}} {{_visible ? 'show' : ''}}">
+    <text class="toast-icon">{{iconMap[type]}}</text>
+    <text class="toast-text">{{message}}</text>
+    <view class="toast-progress" wx:if="{{duration > 0}}"></view>
+  </view>
+</view>

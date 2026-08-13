@@ -1,0 +1,101 @@
+<!-- 活动详情页 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-detail">
+  <skeleton wx:if="{{_loading}}" type="detail" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  <view wx:else class="detail-page">
+    
+    <view class="detail-card fade-in-up card-press" wx:if="{{event}}">
+      <!-- 标题区 -->
+      <text class="detail-title">{{event.title}}</text>
+      
+      <!-- 标签行 -->
+      <view class="detail-tags">
+        <text class="tag tag-primary">{{event.category || '其他'}}</text>
+        <text class="tag tag-{{event.registrations >= event.quota ? 'danger' : 'success'}}">
+          {{event.registrations >= event.quota ? '名额已满' : '可报名'}}
+        </text>
+      </view>
+      
+      <!-- 信息卡片 -->
+      <view class="detail-info-grid">
+        <view class="detail-info-item">
+          <text class="detail-info-icon">⏰</text>
+          <text class="detail-info-label">时间</text>
+          <text class="detail-info-value">{{event.startTime}} - {{event.endTime}}</text>
+        </view>
+        <view class="detail-info-item">
+          <text class="detail-info-icon">📍</text>
+          <text class="detail-info-label">地点</text>
+          <text class="detail-info-value">{{event.location}}</text>
+        </view>
+        <view class="detail-info-item">
+          <text class="detail-info-icon">📂</text>
+          <text class="detail-info-label">分类</text>
+          <text class="detail-info-value">{{event.category || '其他'}}</text>
+        </view>
+        <view class="detail-info-item">
+          <text class="detail-info-icon">👥</text>
+          <text class="detail-info-label">人数</text>
+          <text class="detail-info-value">{{event.registrations || 0}} / {{event.quota || 0}}</text>
+        </view>
+      </view>
+      
+      <!-- 报名进度条 -->
+      <view class="detail-progress">
+        <view class="detail-progress-bar">
+          <view
+            class="detail-progress-fill progress-fill-enhanced"
+            style="width: {{_progressPercent}}%"
+          ></view>
+        </view>
+        <text class="detail-progress-text">{{_progressPercent}}%</text>
+      </view>
+      
+      <!-- 活动介绍 -->
+      <view class="detail-section">
+        <text class="detail-section-title">活动介绍</text>
+        <text class="detail-desc">{{event.description}}</text>
+      </view>
+      
+      <!-- 操作按钮 -->
+      <view class="detail-actions fade-in-up" style="animation-delay: 0.2s">
+        <button class="btn-primary ripple" wx:if="{{!isRegistered && (event.registrations || 0) < (event.quota || 999)}}" bindtap="onRegister">立即报名</button>
+        <button class="btn-secondary ripple" wx:if="{{isRegistered}}" bindtap="onCancelRegister">已报名，取消报名</button>
+        <button class="btn-primary ripple" disabled wx:if="{{!isRegistered && (event.registrations || 0) >= (event.quota || 999)}}" style="opacity:0.5">名额已满</button>
+        <button class="btn-danger ripple" wx:if="{{isAdmin}}" bindtap="onDeleteEvent">删除活动</button>
+      </view>
+    </view>
+
+    <!-- 评论区 -->
+    <view class="comment-section fade-in-up" style="animation-delay: 0.3s">
+      <view class="comment-header">
+        <text class="section-title">评论区</text>
+        <text class="comment-count">{{comments.length}} 条评论</text>
+      </view>
+      
+      <view class="comment-input-row">
+        <input class="comment-input" placeholder="发表评论..." value="{{commentText}}" bindinput="onCommentInput" />
+        <button class="comment-send" bindtap="onSendComment">发送</button>
+      </view>
+      
+      <view
+        class="comment-item fade-in-up {{item._isNew ? 'comment-highlight' : ''}}"
+        wx:for="{{comments}}" wx:key="_id"
+        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      >
+        <view class="comment-avatar">
+          <text class="comment-avatar-text">{{item._avatarText}}</text>
+        </view>
+        <view class="comment-body">
+          <view class="comment-top">
+            <text class="comment-user">{{item.userName}}</text>
+            <text class="comment-time">{{item._createTime}}</text>
+          </view>
+          <text class="comment-content">{{item.content}}</text>
+        </view>
+      </view>
+    </view>
+
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="{{_emptyContext || 'event'}}" />
+  </view>
+</view>

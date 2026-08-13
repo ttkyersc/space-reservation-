@@ -1,0 +1,125 @@
+<!-- 个人中心 v4.0 — 新版头像昵称填写 -->
+<view class="page-container theme-{{_theme}} page-enter-profile">
+  
+  <!-- 用户信息卡片 -->
+  <view class="profile-header">
+    <!-- 头像：使用 open-type="chooseAvatar" -->
+    <button class="profile-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+      <image src="{{userInfo.avatarUrl || ''}}" wx:if="{{userInfo.avatarUrl}}" class="avatar-img" mode="aspectFill" />
+      <view wx:else class="avatar-placeholder">
+        <text class="avatar-placeholder-text">{{_avatarText}}</text>
+      </view>
+    </button>
+    
+    <!-- 引导用户点击头像选择微信头像 -->
+    <button class="wechat-info-btn" bindtap="onGetWechatInfo">点击头像设置微信头像</button>
+
+    <!-- 昵称：使用微信原生 type="nickname" 组件，点击自动弹出微信昵称气泡 -->
+    <view class="profile-name-wrap">
+      <input type="nickname" class="profile-name-input"
+             value="{{userInfo.nickName || ''}}"
+             placeholder="点击获取微信昵称"
+             bindinput="onNicknameInput"
+             bindblur="onNicknameBlur" />
+    </view>
+    <text class="profile-id" wx:if="{{userInfo}}">ID: {{_shortOpenid}}</text>
+    
+    <!-- 积分 -->
+    <view class="profile-points-card" bindtap="goToPoints">
+      <text class="points-label">积分</text>
+      <text class="points-num flip-number" key="{{points}}">{{points}}</text>
+      <text class="points-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 功能区 -->
+  <view class="profile-menu">
+    <view class="menu-section">
+      <view class="menu-item card-press" bindtap="goToMyBookings">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-blue">📅</view>
+          <text class="menu-item-text">我的预约</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+      
+      <view class="menu-item card-press" bindtap="goToPoints">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-green">🎯</view>
+          <text class="menu-item-text">积分明细</text>
+        </view>
+        <view class="menu-item-right">
+          <text class="menu-value">{{points}} 分</text>
+          <text class="menu-arrow menu-arrow-hint">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="menu-section">
+      <view class="menu-item card-press" bindtap="goToCafeOrders">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-brown">☕</view>
+          <text class="menu-item-text">咖啡订单</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+
+      <view class="menu-item card-press" bindtap="goToBindPhone">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-blue">📱</view>
+          <text class="menu-item-text">{{_phoneBound ? '修改手机号' : '绑定手机号'}}</text>
+        </view>
+        <view class="menu-item-right">
+          <text class="menu-value">{{_phoneBound ? '已绑定' : '去绑定'}}</text>
+          <text class="menu-arrow menu-arrow-hint">›</text>
+        </view>
+      </view>
+      
+      <view class="menu-item card-press" bindtap="goToAnnouncements">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-orange">📢</view>
+          <text class="menu-item-text">社区公告</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+    </view>
+
+    <view class="menu-section">
+      <view class="menu-item card-press" bindtap="goToFeedback">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-orange">💬</view>
+          <text class="menu-item-text">反馈建议</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+      
+      <view class="menu-item card-press" bindtap="goToSettings">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-red">⚙️</view>
+          <text class="menu-item-text">设置</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+      <view class="menu-item card-press" bindtap="onToggleTheme">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-purple">🌙</view>
+          <text class="menu-item-text">暗黑模式</text>
+        </view>
+        <view class="menu-item-right">
+          <text class="menu-value">{{_theme === 'dark' ? '已开启' : '已关闭'}}</text>
+          <text class="menu-arrow menu-arrow-hint">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="menu-section" wx:if="{{isAdmin}}">
+      <view class="menu-item card-press" bindtap="goToAdmin">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-red">⚙️</view>
+          <text class="menu-item-text">管理后台</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+    </view>
+  </view>
+</view>

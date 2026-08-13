@@ -1,0 +1,9 @@
+@import '../../../styles/design-tokens.wxss';
+.policy-content { padding:var(--spacing-lg); padding-bottom:60px; }
+.policy-title { font-size:var(--font-size-2xl); font-weight:var(--font-weight-bold); color:var(--color-text-primary); display:block; text-align:center; margin-bottom:var(--spacing-sm); }
+.policy-updated { font-size:var(--font-size-sm); color:var(--color-text-tertiary); display:block; text-align:center; margin-bottom:var(--spacing-2xl); }
+.policy-section { margin-bottom:var(--spacing-xl); }
+.policy-section-title { font-size:var(--font-size-lg); font-weight:var(--font-weight-semibold); color:var(--color-text-primary); display:block; margin-bottom:var(--spacing-sm); }
+.policy-text { font-size:var(--font-size-base); color:var(--color-text-secondary); line-height:var(--line-height-relaxed); display:block; white-space:pre-wrap; }
+.policy-footer { text-align:center; padding:var(--spacing-2xl) 0; }
+.policy-footer-text { font-size:var(--font-size-sm); color:var(--color-text-disabled); }

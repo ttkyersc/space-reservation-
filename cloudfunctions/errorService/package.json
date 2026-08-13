@@ -1,0 +1,9 @@
+{
+  "name": "errorService",
+  "version": "1.0.0",
+  "description": "错误监控服务：收集前端错误日志",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

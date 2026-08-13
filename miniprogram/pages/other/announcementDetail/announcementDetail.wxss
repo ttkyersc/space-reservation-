@@ -1,0 +1,57 @@
+/* 公告详情 wxss — v3.0 美化版 */
+@import '../../../styles/design-tokens.wxss';
+
+.detail-content {
+  padding: var(--spacing-lg);
+  padding-bottom: 60px;
+}
+
+.announcement-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-2xl);
+  box-shadow: var(--shadow-md);
+  animation: fadeInUp 0.35s ease forwards;
+}
+
+.announcement-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.announcement-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  flex: 1;
+  line-height: var(--line-height-tight);
+}
+
+.announcement-time {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  display: block;
+  margin-bottom: var(--spacing-lg);
+}
+
+.announcement-body {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-relaxed);
+}
+
+.announcement-body text {
+  display: block;
+}
+
+.announcement-footer-bar {
+  text-align: center;
+  padding: var(--spacing-2xl) 0;
+}
+
+.announcement-footer-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-disabled);
+}

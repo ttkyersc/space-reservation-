@@ -1,0 +1,133 @@
+<!-- 首页 v3.0 — 使用 Design Tokens + 新时间轴组件 -->
+<view class="page-container theme-{{_theme}} page-enter-home">
+  <!-- 骨架屏 -->
+  <skeleton wx:if="{{_loading}}" type="list" />
+  
+  <!-- 错误页 -->
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  
+  <view wx:else class="index-content">
+    
+    <!-- ===== 顶部导航区（粒子装饰） ===== -->
+    <view class="welcome-section">
+      <!-- 装饰粒子 -->
+      <view class="welcome-particles">
+        <view class="particle" style="top:15%;left:10%;width:5px;height:5px;background:rgba(255,255,255,0.4);animation-delay:0s"></view>
+        <view class="particle" style="top:25%;left:85%;width:4px;height:4px;background:rgba(255,255,255,0.3);animation-delay:-1.5s"></view>
+        <view class="particle" style="top:60%;left:5%;width:3px;height:3px;background:rgba(255,255,255,0.35);animation-delay:-3s"></view>
+        <view class="particle" style="top:70%;left:92%;width:6px;height:6px;background:rgba(255,255,255,0.25);animation-delay:-4.5s"></view>
+        <view class="particle" style="top:40%;left:50%;width:4px;height:4px;background:rgba(255,255,255,0.2);animation-delay:-2s"></view>
+      </view>
+      <view class="welcome-text">
+        <text class="welcome-greeting">{{greeting}}</text>
+        <text class="welcome-date">{{displayDate}} {{weekday}}</text>
+      </view>
+      <view class="welcome-actions">
+        <view class="action-btn-mini" bindtap="goToMyBookings">
+          <text class="action-btn-icon">📋</text>
+          <text class="action-btn-label">我的预约</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 日期切换栏 ===== -->
+    <view class="date-bar">
+      <view class="date-nav-btn" bindtap="prevDay">
+        <text class="date-nav-arrow">‹</text>
+        <text class="date-nav-label">前一天</text>
+      </view>
+      
+      <view class="date-display" bindtap="onDateDisplayTap">
+        <view class="date-flip-container">
+          <text class="date-text date-flip-text">{{displayDate}}</text>
+          <text class="date-weekday">{{weekday}}</text>
+        </view>
+        <text class="date-dropdown-icon">▾</text>
+      </view>
+      
+      <view class="date-nav-btn" bindtap="nextDay">
+        <text class="date-nav-label">后一天</text>
+        <text class="date-nav-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- ===== 快捷操作区（已删除） ===== -->
+
+    <!-- ===== 活动室标题 ===== -->
+    <view class="section-header">
+      <text class="section-title">活动室预约</text>
+      <text class="section-subtitle">选择空闲时段快速预约</text>
+    </view>
+
+    <!-- ===== 会议室时间轴列表 ===== -->
+    <view class="room-list">
+      <view class="room-item fade-in-up" wx:for="{{rooms}}" wx:key="_updateKey" style="animation-delay: {{Math.min(index, 10) * 0.08}}s">
+        <!-- 整个卡片点击跳转详情页 -->
+        <view class="room-card-touch" data-id="{{item._id}}" bindtap="goToRoomDetail">
+          <room-timeline
+            roomName="{{item.name}}"
+            roomId="{{item._id}}"
+            capacity="{{item.capacity}}"
+            timeSlots="{{item._timeSlots}}"
+            bookings="{{item._bookingBars}}"
+            activeCount="{{item._bookingCount}}"
+            isToday="{{isToday}}"
+            theme="{{_theme}}"
+            bind:book="onBook"
+          />
+          <view class="room-card-footer">
+            <text class="room-card-detail-link">查看详情 ›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 空状态 ===== -->
+    <empty-state 
+      wx:if="{{_empty}}" 
+      type="{{_emptyType}}" 
+      text="{{_emptyText}}" 
+      context="{{_emptyContext || 'general'}}"
+    />
+
+  </view>
+
+  <!-- ===== 日历弹窗 ===== -->
+  <view class="calendar-mask {{_showCalendar ? 'active' : ''}}" bindtap="onCalendarMaskTap">
+    <view class="calendar-popup {{_showCalendar ? 'active' : ''}}" catchtap="_noop">
+      <!-- 弹窗头部：月份切换 -->
+      <view class="calendar-header">
+        <view class="calendar-nav-btn" bindtap="onCalendarPrevMonth">
+          <text class="calendar-nav-arrow">‹</text>
+        </view>
+        <text class="calendar-title">{{_calendarYear}}年 {{_calendarMonth}}月</text>
+        <view class="calendar-nav-btn" bindtap="onCalendarNextMonth">
+          <text class="calendar-nav-arrow">›</text>
+        </view>
+      </view>
+
+      <!-- 星期行 -->
+      <view class="calendar-weekday-row">
+        <view class="calendar-weekday-cell" wx:for="{{_calendarWeekdays}}" wx:key="index">{{item}}</view>
+      </view>
+
+      <!-- 日期网格 -->
+      <view class="calendar-grid {{_calendarAnim}}">
+        <view
+          class="calendar-day {{item.isToday ? 'today' : ''}} {{item.isCurrentMonth ? '' : 'other-month'}} {{item.date === currentDate ? 'selected' : ''}}"
+          wx:for="{{_calendarDays}}" wx:key="date"
+          data-date="{{item.date}}"
+          bindtap="onCalendarDateTap"
+        >
+          <text class="calendar-day-text">{{item.day}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- ===== FAB 悬浮预约按钮（呼吸浮动） ===== -->
+<view class="fab fab-float" bindtap="goToBooking">
+  <text class="fab-icon">+</text>
+  <text class="fab-label">预约</text>
+</view>

@@ -1,0 +1,212 @@
+/* 用户管理 wxss — v3.0 美化版 */
+@import '../../../styles/design-tokens.wxss';
+
+.search-box {
+  display: flex;
+  align-items: center;
+  margin: var(--spacing-md) var(--spacing-lg);
+  padding: 10px var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-round);
+  border: 1px solid var(--color-border);
+  transition: border-color var(--transition-fast);
+}
+
+.search-box:focus-within {
+  border-color: var(--color-primary);
+  transform: scale(1.01);
+}
+
+.search-box {
+  transition: border-color var(--transition-fast), transform 0.25s ease;
+}
+
+.search-icon {
+  font-size: 16px;
+  margin-right: var(--spacing-sm);
+  opacity: 0.5;
+}
+
+.search-input {
+  flex: 1;
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.user-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  margin: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  animation: fadeInUp 0.3s ease forwards;
+  opacity: 0;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex: 1;
+  min-width: 0;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-lighter);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.user-avatar-text {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+.user-detail {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  display: block;
+}
+
+.user-meta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  display: block;
+  margin-top: 2px;
+}
+
+.user-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+  margin-left: var(--spacing-md);
+}
+
+.small-btn {
+  font-size: var(--font-size-xs);
+  background: var(--color-primary-lighter);
+  color: var(--color-primary);
+  border-radius: var(--radius-round);
+  padding: 4px 12px;
+  border: none;
+  transition: opacity var(--transition-fast);
+}
+
+.small-btn:active { opacity: 0.7; }
+
+.small-btn.danger {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+/* ===== 弹窗 ===== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-content {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-2xl);
+  width: 80%;
+  max-width: 320px;
+  animation: scaleIn 0.25s ease;
+}
+
+.modal-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  display: block;
+  text-align: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.modal-tip {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  display: block;
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.modal-input {
+  padding: 12px var(--spacing-lg);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  text-align: center;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  text-align: center;
+  border: none;
+  transition: opacity var(--transition-fast);
+}
+
+.modal-btn:active { opacity: 0.8; }
+
+.modal-btn.cancel {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+}
+
+.modal-btn.confirm {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+/* ===== 暗黑主题适配 ===== */
+.theme-dark .user-avatar {
+  background: var(--color-primary-light);
+}
+
+.theme-dark .small-btn {
+  background: var(--color-primary-light);
+}
+
+.theme-dark .small-btn.danger {
+  background: var(--color-danger-light);
+}

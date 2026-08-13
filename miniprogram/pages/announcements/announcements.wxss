@@ -1,0 +1,74 @@
+/* 公告页 wxss — v3.0 美化版 */
+@import '../../styles/design-tokens.wxss';
+
+/* ===== 公告列表 ===== */
+.announcement-list {
+  padding-bottom: 40px;
+}
+
+.announcement-item {
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  margin: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  animation: fadeInUp 0.35s ease forwards;
+  opacity: 0;
+}
+
+.announcement-item:active {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+.announcement-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.announcement-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+.announcement-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.announcement-arrow {
+  font-size: 20px;
+  color: var(--color-text-disabled);
+  margin-left: var(--spacing-sm);
+  flex-shrink: 0;
+}
+
+.announcement-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.announcement-time {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+}
+
+.announcement-read-more {
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ===== 暗黑主题适配 ===== */

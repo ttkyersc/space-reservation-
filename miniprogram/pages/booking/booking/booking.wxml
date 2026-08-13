@@ -1,0 +1,102 @@
+<!-- 预约表单 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-form">
+  
+  <view class="form-card fade-in-up {{_shaking ? 'shake' : ''}}" id="formCard">
+    <text class="form-card-title">📅 预约活动室</text>
+    <text class="form-card-subtitle">填写信息完成预约</text>
+    
+    <!-- 选择活动室 -->
+    <view class="form-group">
+      <text class="form-label">选择活动室</text>
+      <picker mode="selector" range="{{rooms}}" range-key="name" bindchange="onRoomChange">
+        <view class="form-input {{selectedRoom ? '' : 'empty'}}">
+          <text class="form-input-text">{{selectedRoom || '请选择活动室'}}</text>
+          <text class="form-input-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 选择日期 -->
+    <view class="form-group">
+      <text class="form-label">选择日期</text>
+      <picker mode="selector" range="{{availableDates}}" bindchange="onDateChange">
+        <view class="form-input {{date ? '' : 'empty'}}">
+          <text class="form-input-text">{{date || '请选择日期'}}</text>
+          <text class="form-input-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 时间选择 -->
+    <view class="form-row">
+      <view class="form-group form-half">
+        <text class="form-label">开始时间</text>
+        <picker mode="time" value="{{startTime}}" bindchange="onStartTimeChange">
+          <view class="form-input {{startTime ? '' : 'empty'}}">
+            <text class="form-input-text">{{startTime || '请选择'}}</text>
+            <text class="form-input-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-group form-half">
+        <text class="form-label">结束时间</text>
+        <picker mode="time" value="{{endTime}}" bindchange="onEndTimeChange">
+          <view class="form-input {{endTime ? '' : 'empty'}}">
+            <text class="form-input-text">{{endTime || '请选择'}}</text>
+            <text class="form-input-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 快捷时长（单行横向滚动） -->
+    <view class="quick-duration">
+      <text class="quick-label">快捷时长</text>
+      <scroll-view class="quick-btns-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="quick-btns">
+          <view
+            class="quick-btn"
+            wx:for="{{quickDurations}}" wx:key="value"
+            data-minutes="{{item.value}}" bindtap="onQuickDuration"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 用途快捷标签 -->
+    <view class="purpose-tags">
+      <text class="quick-label">快捷用途</text>
+      <view class="purpose-tags-inner">
+        <view
+          class="purpose-tag {{selectedPurposeTag === item ? 'active' : ''}}"
+          wx:for="{{purposeTags}}" wx:key="index"
+          data-tag="{{item}}" bindtap="onPurposeTagTap"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <!-- 用途说明 -->
+    <view class="form-group">
+      <text class="form-label">用途说明</text>
+      <input class="form-input" value="{{purpose}}" placeholder="请输入预约用途，或点击上方快捷标签" bindinput="onPurposeInput" />
+    </view>
+
+    <!-- 提示 -->
+    <view class="form-tip">
+      <text class="tip-icon">⚠️</text>
+      <text>爽约会被扣 1 积分</text>
+    </view>
+
+    <!-- 提交按钮 -->
+    <button class="btn-primary ripple submit-btn" disabled="{{submitting}}" bindtap="onSubmit" id="submitBtn">
+      {{submitting ? '提交中...' : '确认预约'}}
+    </button>
+    
+    <!-- 错误提示 -->
+    <view class="form-error {{_showError ? 'show' : ''}}" wx:if="{{_errorMsg}}">
+      <text class="form-error-icon">⚠️</text>
+      <text class="form-error-text">{{_errorMsg}}</text>
+    </view>
+  </view>
+  
+</view>

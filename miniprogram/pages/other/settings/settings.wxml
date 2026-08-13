@@ -1,0 +1,42 @@
+<view class="page-container theme-{{_theme}} page-enter-list">
+  <view class="page-title">⚙️ 设置</view>
+  <view class="settings-section fade-in-up">
+    <text class="section-label">通用</text>
+    <view class="settings-list">
+      <view class="setting-item card-press" bindtap="onNotification">
+        <view class="setting-item-left"><view class="setting-icon setting-icon-blue">🔔</view><text class="setting-item-text">通知设置</text></view>
+        <text class="setting-arrow">›</text>
+      </view>
+      <view class="setting-item card-press" bindtap="onClearCache">
+        <view class="setting-item-left"><view class="setting-icon setting-icon-green">🗑️</view><text class="setting-item-text">清理缓存</text></view>
+        <view class="setting-item-right"><text class="setting-value">{{cacheSize}}</text><text class="setting-arrow">›</text></view>
+      </view>
+    </view>
+  </view>
+  <view class="settings-section fade-in-up" style="animation-delay:0.05s">
+    <text class="section-label">信息</text>
+    <view class="settings-list">
+      <view class="setting-item card-press" bindtap="onAbout">
+        <view class="setting-item-left"><view class="setting-icon setting-icon-purple">ℹ️</view><text class="setting-item-text">关于我们</text></view>
+        <text class="setting-arrow">›</text>
+      </view>
+      <view class="setting-item card-press" bindtap="onPrivacy">
+        <view class="setting-item-left"><view class="setting-icon setting-icon-orange">🔒</view><text class="setting-item-text">隐私政策</text></view>
+        <text class="setting-arrow">›</text>
+      </view>
+      <view class="setting-item card-press" bindtap="onAgreement">
+        <view class="setting-item-left"><view class="setting-icon setting-icon-red">📄</view><text class="setting-item-text">用户协议</text></view>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+  </view>
+  <view class="settings-section fade-in-up" style="animation-delay:0.1s">
+    <text class="section-label">账户</text>
+    <view class="settings-list">
+      <view class="setting-item card-press danger-item" bindtap="onDeleteAccount">
+        <view class="setting-item-left"><view class="setting-icon setting-icon-red">⚠️</view><text class="setting-item-text setting-text-danger">注销账户</text></view>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+  </view>
+</view>

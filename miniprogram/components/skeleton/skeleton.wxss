@@ -1,0 +1,119 @@
+/* skeleton.wxss — v3.0 使用 Design Tokens */
+@import '../../styles/design-tokens.wxss';
+
+.skeleton-container {
+  padding: 0 var(--spacing-lg);
+}
+
+.skeleton-active {
+  /* shimmer 动画定义在 app.wxss 中 */
+}
+
+/* 列表骨架 */
+.skeleton-list-item {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.skeleton-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-light);
+  margin-right: var(--spacing-md);
+  flex-shrink: 0;
+}
+
+.skeleton-content {
+  flex: 1;
+}
+
+.skeleton-line {
+  height: 14px;
+  background: var(--color-border-light);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.skeleton-line-title {
+  width: 60%;
+  height: 18px;
+}
+
+.skeleton-line-desc {
+  width: 40%;
+  height: 14px;
+}
+
+/* 卡片骨架 */
+.skeleton-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: var(--spacing-md);
+}
+
+.skeleton-card-image {
+  height: 150px;
+  background: var(--color-border-light);
+}
+
+.skeleton-card-body {
+  padding: var(--spacing-md);
+}
+
+/* 详情骨架 */
+.skeleton-detail-header {
+  position: relative;
+  overflow: hidden;
+  height: 200px;
+  background: var(--color-border-light);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.skeleton-block {
+  background: var(--color-border-light);
+  border-radius: var(--radius-md);
+}
+/* ===== 暗黑主题适配 ===== */
+.theme-dark .skeleton-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+.theme-dark .skeleton-list-item {
+  position: relative;
+  overflow: hidden;
+  border-bottom-color: var(--color-border);
+}
+.theme-dark .skeleton-avatar {
+  background: var(--color-surface-secondary);
+}
+.theme-dark .skeleton-line {
+  background: var(--color-surface-secondary);
+}
+.theme-dark .skeleton-card-image {
+  background: var(--color-surface-secondary);
+}
+.theme-dark .skeleton-detail-header {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-secondary);
+}
+.theme-dark .skeleton-block {
+  background: var(--color-surface-secondary);
+}
+
+/* 暗黑模式下骨架屏高光更柔和 */
+.theme-dark .skeleton-active::before {
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,255,255,0.08) 50%,
+    transparent 100%
+  );
+}

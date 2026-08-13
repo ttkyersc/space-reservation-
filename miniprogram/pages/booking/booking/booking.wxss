@@ -1,0 +1,270 @@
+/* 预约表单 wxss — v3.0 美化版 */
+@import '../../../styles/design-tokens.wxss';
+
+.form-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  margin: var(--spacing-lg);
+  padding: var(--spacing-2xl);
+  box-shadow: var(--shadow-md);
+  animation: slideUpSpring 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.form-card-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.form-card-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  display: block;
+  margin-bottom: var(--spacing-2xl);
+}
+
+/* ===== 表单 ===== */
+.form-group {
+  margin-bottom: var(--spacing-xl);
+}
+
+.form-label {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-sm);
+  display: block;
+  font-weight: var(--font-weight-medium);
+}
+
+.form-input {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-input:active {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.form-input.empty .form-input-text {
+  color: var(--color-text-placeholder);
+}
+
+.form-input-text {
+  flex: 1;
+  color: var(--color-text-primary);
+}
+
+.form-input-arrow {
+  color: var(--color-text-disabled);
+  font-size: 18px;
+  margin-left: var(--spacing-sm);
+}
+
+.form-row {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.form-half {
+  flex: 1;
+}
+
+/* ===== 快捷时长（单行横向滚动） ===== */
+.quick-duration {
+  margin-bottom: var(--spacing-xl);
+  animation: fadeInUp 0.3s ease forwards;
+  animation-delay: 0.15s;
+  opacity: 0;
+}
+
+.quick-label {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-sm);
+  display: block;
+  font-weight: var(--font-weight-medium);
+}
+
+.quick-btns-scroll {
+  width: 100%;
+  overflow: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.quick-btns {
+  display: flex;
+  gap: var(--spacing-sm);
+  white-space: nowrap;
+}
+
+.quick-btn {
+  display: inline-flex;
+  padding: 8px 18px;
+  background: var(--color-primary-lighter);
+  color: var(--color-primary);
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  font-weight: var(--font-weight-medium);
+  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+
+.quick-btn:active {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary);
+  transform: scale(0.95);
+}
+
+/* ===== 用途快捷标签 ===== */
+.purpose-tags {
+  margin-bottom: var(--spacing-md);
+  animation: fadeInUp 0.3s ease forwards;
+  animation-delay: 0.18s;
+  opacity: 0;
+}
+
+.purpose-tags-inner {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.purpose-tag {
+  padding: 6px 16px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  font-weight: var(--font-weight-medium);
+  transition: all var(--transition-fast);
+  border: 1px solid var(--color-border);
+}
+
+.purpose-tag:active {
+  transform: scale(0.95);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.purpose-tag.active {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary);
+}
+
+/* ===== 提示 ===== */
+.form-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-warning);
+  margin-bottom: var(--spacing-xl);
+  padding: var(--spacing-md);
+  background: var(--color-warning-light);
+  border-radius: var(--radius-md);
+  line-height: var(--line-height-normal);
+  animation: fadeInUp 0.3s ease forwards;
+  animation-delay: 0.2s;
+  opacity: 0;
+}
+
+.tip-icon {
+  flex-shrink: 0;
+}
+
+/* ===== 提交按钮 ===== */
+.submit-btn {
+  width: 100%;
+  margin-top: var(--spacing-lg);
+  animation: fadeInUp 0.3s ease forwards;
+  animation-delay: 0.25s;
+  opacity: 0;
+}
+
+/* ===== 表单错误提示 ===== */
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--color-danger-light);
+  border-radius: var(--radius-md);
+  margin-top: var(--spacing-md);
+  border-left: 3px solid var(--color-danger);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.form-error.show {
+  opacity: 1;
+  transform: translateY(0);
+  animation: shake 0.5s ease-in-out;
+}
+
+.form-error-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.form-error-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
+}
+
+.theme-dark .form-error {
+  background: var(--color-danger-light);
+}
+
+/* ===== 暗黑主题适配 ===== */
+.theme-dark .form-input:active {
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.theme-dark .form-tip {
+  background: var(--color-warning-light);
+}
+
+.theme-dark .quick-btn {
+  background: var(--color-primary-light);
+}
+
+.theme-dark .quick-btn:active {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.theme-dark .purpose-tag {
+  background: var(--color-surface-secondary);
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.theme-dark .purpose-tag:active {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.theme-dark .purpose-tag.active {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary);
+}

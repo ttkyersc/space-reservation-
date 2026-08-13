@@ -1,0 +1,26 @@
+<!-- 公告详情 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-detail">
+  <skeleton wx:if="{{_loading}}" type="detail" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  <view wx:else class="detail-content">
+    
+    <view class="announcement-card fade-in-up">
+      <view class="announcement-header">
+        <text class="announcement-title">{{announcement.title}}</text>
+        <text class="tag tag-primary" wx:if="{{announcement.isTop}}">📌 置顶</text>
+      </view>
+      <text class="announcement-time">{{announcement._createTime}}</text>
+      
+      <view class="divider-gradient"></view>
+      
+      <view class="announcement-body">
+        <text>{{announcement.content}}</text>
+      </view>
+    </view>
+    
+    <view class="announcement-footer-bar">
+      <text class="announcement-footer-text">青年社区 · 公告</text>
+    </view>
+    
+  </view>
+</view>

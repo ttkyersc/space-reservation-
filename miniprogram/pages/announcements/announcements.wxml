@@ -1,0 +1,31 @@
+<!-- 公告页 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-list">
+  <skeleton wx:if="{{_loading}}" type="list" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  <view wx:else>
+    
+    <!-- 公告列表 -->
+    <view class="announcement-list">
+      <view
+        class="announcement-item fade-in-up card-press"
+        wx:for="{{announcements}}" wx:key="_id"
+        data-id="{{item._id}}" bindtap="goToDetail"
+        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      >
+        <view class="announcement-header">
+          <view class="announcement-title-row">
+            <text class="announcement-title">{{item.title}}</text>
+            <text class="tag tag-primary" wx:if="{{item.isTop}}">📌 置顶</text>
+          </view>
+          <text class="announcement-arrow">›</text>
+        </view>
+        <view class="announcement-footer">
+          <text class="announcement-time">{{item._createTime}}</text>
+          <text class="announcement-read-more">阅读全文</text>
+        </view>
+      </view>
+    </view>
+    
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="{{_emptyContext || 'announcement'}}" />
+  </view>
+</view>

@@ -1,0 +1,22 @@
+{
+  "name": "qwpo-miniprogram",
+  "version": "2.2.0",
+  "private": true,
+  "description": "青年社区小程序 — 测试与开发脚本",
+  "scripts": {
+    "test": "npm run test:unit",
+    "test:unit": "node tests/unit/time.test.js && node tests/unit/error.test.js && node tests/unit/booking-validation.test.js",
+    "test:booking": "node tests/unit/booking-validation.test.js",
+    "test:time": "node tests/unit/time.test.js",
+    "test:error": "node tests/unit/error.test.js",
+    "lint": "eslint miniprogram cloudfunctions --ext .js",
+    "lint:fix": "eslint miniprogram cloudfunctions --ext .js --fix",
+    "check": "npm run test:unit && npm run syntax",
+    "syntax": "node scripts/check-syntax.js"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "pngjs": "^7.0.0"
+  },
+  "dependencies": {}
+}

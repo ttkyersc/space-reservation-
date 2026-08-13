@@ -1,0 +1,42 @@
+<!-- 数据统计 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-admin">
+  <view class="page-title">📊 数据统计</view>
+  
+  <view class="stats-grid">
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0s">
+      <view class="stat-icon stat-icon-blue">👥</view>
+      <text class="stat-num number-pop">{{stats.totalUsers}}</text>
+      <text class="stat-label">总用户</text>
+    </view>
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0.05s">
+      <view class="stat-icon stat-icon-red">❄️</view>
+      <text class="stat-num number-pop">{{stats.frozenUsers || 0}}</text>
+      <text class="stat-label">冻结用户</text>
+    </view>
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0.1s">
+      <view class="stat-icon stat-icon-blue">📅</view>
+      <text class="stat-num number-pop">{{stats.totalBookings}}</text>
+      <text class="stat-label">总预约</text>
+    </view>
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0.15s">
+      <view class="stat-icon stat-icon-green">✅</view>
+      <text class="stat-num number-pop">{{stats.completedBookings || 0}}</text>
+      <text class="stat-label">已签到</text>
+    </view>
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0.2s">
+      <view class="stat-icon stat-icon-red">❌</view>
+      <text class="stat-num number-pop">{{stats.noshowBookings || 0}}</text>
+      <text class="stat-label">爽约</text>
+    </view>
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0.25s">
+      <view class="stat-icon stat-icon-orange">🎉</view>
+      <text class="stat-num number-pop">{{stats.totalEvents}}</text>
+      <text class="stat-label">总活动</text>
+    </view>
+    <view class="stat-card fade-in-up card-press" style="animation-delay: 0.3s">
+      <view class="stat-icon stat-icon-purple">💬</view>
+      <text class="stat-num number-pop">{{stats.totalFeedbacks || 0}}</text>
+      <text class="stat-label">总反馈</text>
+    </view>
+  </view>
+</view>

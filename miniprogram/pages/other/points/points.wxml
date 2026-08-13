@@ -1,0 +1,46 @@
+<!-- 积分页 v3.0 — 美化版 -->
+<view class="page-container theme-{{_theme}} page-enter-list">
+  <skeleton wx:if="{{_loading}}" type="list" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  <view wx:else>
+    
+    <!-- 积分头部 -->
+    <view class="points-header fade-in-up">
+      <text class="points-label">我的积分</text>
+      <text class="points-big flip-number" key="{{points}}">{{points}}</text>
+      <view class="points-summary">
+        <view class="summary-item">
+          <text class="summary-num positive number-pop" key="earned-{{totalEarned}}">+{{totalEarned}}</text>
+          <text class="summary-label">获得</text>
+        </view>
+        <view class="summary-divider"></view>
+        <view class="summary-item">
+          <text class="summary-num negative number-pop" key="spent-{{totalSpent}}">-{{totalSpent}}</text>
+          <text class="summary-label">消耗</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 积分记录 -->
+    <view class="log-section">
+      <text class="log-section-title">积分记录</text>
+      
+      <view
+        class="log-item fade-in-up"
+        wx:for="{{logs}}" wx:key="_id"
+        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      >
+        <view class="log-info">
+          <text class="log-desc">{{item.desc}}</text>
+          <text class="log-time">{{item._createTime}}</text>
+        </view>
+        <view class="log-points-wrap {{item.points > 0 ? 'positive' : 'negative'}}">
+          <text class="log-points-sign">{{item.points > 0 ? '+' : ''}}</text>
+          <text class="log-points-num">{{item.points}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="{{_emptyContext || 'points'}}" />
+  </view>
+</view>

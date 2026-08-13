@@ -1,0 +1,99 @@
+/* 反馈页 wxss — v3.0 美化版 */
+@import '../../../styles/design-tokens.wxss';
+
+.form-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  margin: var(--spacing-lg);
+  padding: var(--spacing-2xl);
+  box-shadow: var(--shadow-md);
+  animation: fadeInUp 0.35s ease forwards;
+}
+
+.form-card-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.form-card-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  display: block;
+  margin-bottom: var(--spacing-2xl);
+}
+
+.form-group {
+  margin-bottom: var(--spacing-xl);
+}
+
+.form-label {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-sm);
+  display: block;
+  font-weight: var(--font-weight-medium);
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.form-input {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  transition: border-color var(--transition-fast);
+}
+
+.form-input:active {
+  border-color: var(--color-primary);
+}
+
+.form-input-text {
+  flex: 1;
+  color: var(--color-text-primary);
+}
+
+.form-input-arrow {
+  color: var(--color-text-disabled);
+  font-size: 18px;
+}
+
+.form-textarea {
+  padding: 14px var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  width: 100%;
+  min-height: 120px;
+  transition: border-color var(--transition-fast);
+  box-sizing: border-box;
+}
+
+.form-textarea:focus {
+  border-color: var(--color-primary);
+}
+
+.char-count {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  display: block;
+  text-align: right;
+  margin-top: var(--spacing-xs);
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: var(--spacing-lg);
+}
