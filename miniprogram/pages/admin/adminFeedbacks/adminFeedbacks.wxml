@@ -1,3 +1,4 @@
+<wxs src="../../../utils/anim.wxs" module="anim" />
 <!-- 反馈管理 v3.0 — 美化版 -->
 <view class="page-container theme-{{_theme}} page-enter-admin">
   <skeleton wx:if="{{_loading}}" type="list" />
@@ -6,7 +7,7 @@
     <view
       class="feedback-item fade-in-up card-press"
       wx:for="{{feedbacks}}" wx:key="_id"
-      style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      style="animation-delay: {{anim.delay(index)}}s"
     >
       <view class="feedback-content">
         <view class="feedback-top">

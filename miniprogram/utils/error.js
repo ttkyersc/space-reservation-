@@ -68,11 +68,4 @@ function showUserFriendlyMessage(info) {
   }
 }
 
-function handlePageError(err) {
-  const info = classifyError(err)
-  const pages = getCurrentPages()
-  const page = pages[pages.length - 1]
-  if (page) page.setData({ pageError: true, pageErrorMessage: info.message })
-}
-
-module.exports = { catchError, handlePageError, ERROR_TYPES }
+module.exports = { catchError, ERROR_TYPES }

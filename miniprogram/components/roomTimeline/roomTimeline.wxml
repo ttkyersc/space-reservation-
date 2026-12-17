@@ -56,8 +56,8 @@
           <text class="booking-bar-label">📌 {{bar.userName}}</text>
         </view>
         
-        <!-- 当前时间线 -->
-        <view class="current-time-line" style="left: {{_currentTimeLeft}}px"></view>
+        <!-- 当前时间线（transform 位移：合成器动画平滑跟随当前时间） -->
+        <view class="current-time-line" style="transform: translateX({{_currentTimeLeft}}px);"></view>
       </view>
       
     </view>

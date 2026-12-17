@@ -4,6 +4,6 @@
   "description": "错误监控服务：收集前端错误日志",
   "main": "index.js",
   "dependencies": {
-    "wx-server-sdk": "latest"
+    "wx-server-sdk": "~2.6.3"
   }
 }

@@ -1,0 +1,83 @@
+/* 手机号绑定页样式 — 使用 Design Tokens */
+@import '../../../styles/design-tokens.wxss';
+
+.bind-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 32px 40px;
+}
+.bind-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+.bind-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 12px;
+}
+.bind-desc {
+  font-size: var(--font-size-base);
+  color: var(--color-text-tertiary);
+  text-align: center;
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+.bind-desc-sub {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-disabled);
+}
+.manual-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.phone-input {
+  width: 80%;
+  height: 48px;
+  background: var(--color-bg-secondary, #f5f6f8);
+  border-radius: var(--radius-md, 12px);
+  padding: 0 16px;
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
+  margin-bottom: 24px;
+  text-align: center;
+}
+.bind-btn {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-lg);
+  padding: 12px 40px;
+  border-radius: var(--radius-round);
+  border: none;
+  width: 80%;
+  text-align: center;
+  line-height: 1.8;
+}
+.bind-btn::after {
+  border: none;
+}
+.bind-loading {
+  margin-top: 24px;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-base);
+}
+.bind-tip {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  margin-top: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+.bind-footer {
+  margin-top: 48px;
+}
+.bind-footer-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-disabled);
+  text-align: center;
+}

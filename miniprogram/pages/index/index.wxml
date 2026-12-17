@@ -1,5 +1,9 @@
+<wxs src="../../utils/anim.wxs" module="anim" />
 <!-- 首页 v3.0 — 使用 Design Tokens + 新时间轴组件 -->
 <view class="page-container theme-{{_theme}} page-enter-home">
+  <!-- 梅花飘落装饰（纯 CSS 低 CPU，页面隐藏自动暂停） -->
+  <plum-blossom count="8" playing="{{_blossomPlaying}}" />
+  
   <!-- 骨架屏 -->
   <skeleton wx:if="{{_loading}}" type="list" />
   
@@ -61,7 +65,7 @@
 
     <!-- ===== 会议室时间轴列表 ===== -->
     <view class="room-list">
-      <view class="room-item fade-in-up" wx:for="{{rooms}}" wx:key="_updateKey" style="animation-delay: {{Math.min(index, 10) * 0.08}}s">
+      <view class="room-item fade-in-up" wx:for="{{rooms}}" wx:key="_updateKey" style="animation-delay: {{anim.delay(index)}}s">
         <!-- 整个卡片点击跳转详情页 -->
         <view class="room-card-touch" data-id="{{item._id}}" bindtap="goToRoomDetail">
           <room-timeline
@@ -72,6 +76,7 @@
             bookings="{{item._bookingBars}}"
             activeCount="{{item._bookingCount}}"
             isToday="{{isToday}}"
+            active="{{_blossomPlaying}}"
             theme="{{_theme}}"
             bind:book="onBook"
           />
@@ -131,3 +136,4 @@
   <text class="fab-icon">+</text>
   <text class="fab-label">预约</text>
 </view>
+

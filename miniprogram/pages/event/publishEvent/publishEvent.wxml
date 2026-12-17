@@ -11,18 +11,8 @@
     </view>
     
     <view class="form-group">
-      <text class="form-label">活动分类</text>
-      <picker mode="selector" range="{{categories}}" bindchange="onCategoryChange">
-        <view class="form-input">
-          <text class="form-input-text">{{category}}</text>
-          <text class="form-input-arrow">›</text>
-        </view>
-      </picker>
-    </view>
-    
-    <view class="form-group">
       <text class="form-label">日期 <text class="required">*</text></text>
-      <picker mode="date" bindchange="onDatePickerChange">
+      <picker mode="date" value="{{date}}" start="{{todayStr}}" bindchange="onDatePickerChange">
         <view class="form-input {{date ? '' : 'empty'}}">
           <text class="form-input-text">{{date || '请选择日期'}}</text>
           <text class="form-input-arrow">›</text>

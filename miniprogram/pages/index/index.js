@@ -1,12 +1,19 @@
 // index.js — 首页 v3.1
 // 新增：点击日期唤起日历弹窗，快速切换日期
 const { withLoading } = require('../../utils/loading')
-const { safeNavigateTo, safeSwitchTab } = require('../../utils/util')
-const { formatDate, formatTime, generateTimeSlots, buildTimeSlotStatus, buildBookingBars } = require('../../utils/time')
+const { safeNavigateTo, safeSwitchTab, enableShareMenu } = require('../../utils/util')
+const {
+  formatDate,
+  formatTime,
+  generateTimeSlots,
+  buildTimeSlotStatus,
+  buildBookingBars,
+  shanghaiTodayStr,
+  shanghaiDateStr
+} = require('../../utils/time')
 const api = require('../../utils/api')
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
-const CALENDAR_WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
 
 Page({
   data: {
@@ -24,29 +31,30 @@ Page({
     timeSlots: [],
     rooms: [],
     bookings: [],
-    _dateLoading: false,  // 日期切换时，旧数据保留，新数据加载中
+    _dateLoading: false, // 日期切换时，旧数据保留，新数据加载中
     // 日历弹窗
     _showCalendar: false,
     _calendarYear: 0,
     _calendarMonth: 0,
     _calendarDays: [],
-    _calendarWeekdays: CALENDAR_WEEKDAYS,
-    _calendarAnim: ''
+    _calendarWeekdays: WEEKDAYS,
+    _calendarAnim: '',
+    // 梅花飘落动画开关：页面显示时播放，隐藏时暂停以节省资源
+    _blossomPlaying: true
   },
 
   // 防抖：记录上次加载时间
-  _lastLoadTime: 0,
 
   /** 下拉刷新：清缓存后重新加载 */
   onPullDownRefresh() {
     this._clearBookingsCache()
-    // 清除房间缓存，确保从数据库拉取最新数据
+    // 清除房间缓存，确保从数据库拉取最新数据（走 app 内存缓存层；utils/cache 的 localStorage 层并非 rooms 数据源）
     try {
-      const { clearCache } = require('../../utils/cache')
-      clearCache('rooms')
       const app = getApp()
       if (app.clearCache) app.clearCache('rooms')
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      /* ignore */
+    }
     this.loadData().then(() => wx.stopPullDownRefresh())
   },
 
@@ -69,14 +77,17 @@ Page({
   _clearBookingsCache() {
     try {
       api.clearBookingsCache()
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      /* ignore */
+    }
   },
 
   onLoad() {
+    enableShareMenu() // 右上角菜单显示「转发给朋友」+「分享到朋友圈」
     const app = getApp()
     this.setData({
       _theme: app.globalData.theme || 'light',
-      currentDate: formatDate(new Date())
+      currentDate: shanghaiTodayStr()
     })
     this.updateDateDisplay()
     this.setGreeting()
@@ -85,6 +96,11 @@ Page({
   },
 
   /** 页面卸载时清理所有定时器，防止内存泄漏 */
+  /** 页面隐藏时暂停梅花动画，降低后台 CPU/GPU 占用 */
+  onHide() {
+    if (this.data._blossomPlaying) this.setData({ _blossomPlaying: false })
+  },
+
   onUnload() {
     if (this._loadTimer) {
       clearTimeout(this._loadTimer)
@@ -105,7 +121,12 @@ Page({
   },
 
   onShow() {
+    // ⭐ 首页弹窗统一入口：签到提醒优先（有时效性），无签到再弹公告；共用上屏锁互斥
+    this._checkOnShowModals()
+
     const app = getApp()
+    // 页面可见时恢复梅花飘落动画
+    if (!this.data._blossomPlaying) this.setData({ _blossomPlaying: true })
     if (this.data._theme !== app.globalData.theme) {
       this.setData({ _theme: app.globalData.theme })
     }
@@ -130,6 +151,143 @@ Page({
     }
   },
 
+  /* ================================================
+     首页弹窗：签到提醒（优先）→ 公告（互斥，一次 onShow 只弹一个）
+     ================================================ */
+
+  /** 首页弹窗总入口：先查可签到预约，无则走公告弹窗 */
+  _checkOnShowModals() {
+    this._checkCheckinPrompt(() => {
+      if (!this._modalShowing) this._checkAnnouncementModal()
+    })
+  },
+
+  /** 检查当前可签到的活动室预约 → wx.showModal 快捷签到（一天内同一预约只提示一次） */
+  _checkCheckinPrompt(after) {
+    if (this._modalShowing) {
+      if (after) after()
+      return
+    }
+    // ⭐ 节流：60s 内最多查一次 getMyBookings，避免频繁切 Tab 触发云函数
+    const now = Date.now()
+    if (this._lastCheckinCheck && now - this._lastCheckinCheck < 60000) {
+      if (after) after()
+      return
+    }
+    this._lastCheckinCheck = now
+    const app = getApp()
+    const user = app.globalData.userInfo
+    if (!user || !user._id) {
+      if (after) after()
+      return
+    }
+    try {
+      const { findCheckinable, wasPrompted, markPrompted } = require('../../utils/checkinPrompt')
+      const api = require('../../utils/api')
+      api
+        .getMyBookings(user._id, 1, 20)
+        .then(res => {
+          if (this._modalShowing) {
+            if (after) after()
+            return
+          }
+          const target = findCheckinable(res.data || [])
+          if (!target || wasPrompted(target._id)) {
+            if (after) after()
+            return
+          }
+          this._modalShowing = true
+          wx.showModal({
+            title: '📅 现在可以签到',
+            content: `「${target.roomName || '活动室'}」${target.startTime}-${target.endTime}\n现在签到可获 +5 积分`,
+            confirmText: '去签到',
+            cancelText: '稍后',
+            success: r => {
+              markPrompted(target._id)
+              if (r.confirm) {
+                this._doQuickCheckin(target._id)
+              } else {
+                this._modalShowing = false
+              }
+            },
+            fail: () => {
+              markPrompted(target._id)
+              this._modalShowing = false
+              if (after) after()
+            }
+          })
+        })
+        .catch(() => {
+          if (after) after()
+        })
+    } catch (e) {
+      if (after) after()
+    }
+  },
+
+  /** 快捷签到：调云函数签到，成功后刷新首页预约缓存 */
+  async _doQuickCheckin(bookingId) {
+    const api = require('../../utils/api')
+    const res = await api.checkIn(bookingId)
+    this._modalShowing = false
+    if (res.success) {
+      wx.showToast({ title: '签到成功 +5 积分', icon: 'success' })
+      const app = getApp()
+      app.globalData._bookingUpdated = true
+      if (app.clearBookingCache) app.clearBookingCache()
+    } else {
+      wx.showToast({ title: (res.error && res.error.message) || '签到失败，请重试', icon: 'none' })
+    }
+  },
+
+  /* ================================================
+     公告弹窗（微信官方 wx.showModal，每账户一天一次，同天新公告可再弹）
+     ================================================ */
+
+  /** 检查并弹出最新公告（置顶优先；官方原生弹窗，绝对最顶层；_modalShowing 上屏锁防叠弹） */
+  _checkAnnouncementModal() {
+    if (this._modalShowing) return
+    try {
+      const { shouldShow, markShown } = require('../../utils/announcementModal')
+      const api = require('../../utils/api')
+      api
+        .getAnnouncements()
+        .then(res => {
+          if (this._modalShowing) return
+          const target = shouldShow(res.data || [])
+          if (!target) return
+          this._modalShowing = true
+          // 摘要：前 120 字（保留换行分段），提示“有这回事”，完整内容进详情页
+          const MAX_LEN = 120
+          const brief =
+            target.content && target.content.length > MAX_LEN
+              ? `${target.content.substring(0, MAX_LEN)}…`
+              : target.content || ''
+          wx.showModal({
+            title: `📢 ${target.title}`,
+            content: brief,
+            confirmText: '查看公告',
+            cancelText: '知道了',
+            success: res2 => {
+              // 无论确认/取消均标记已弹（一天一次）
+              markShown(target.id)
+              this._modalShowing = false
+              if (res2.confirm && target.id) {
+                safeNavigateTo(`/pages/other/announcementDetail/announcementDetail?id=${target.id}`)
+              }
+            },
+            fail: () => {
+              markShown(target.id)
+              this._modalShowing = false
+            }
+          })
+        })
+        .catch(() => {})
+    } catch (e) {
+      /* 静默失败，不影响首页 */
+    }
+  },
+
   /** 设置问候语 */
   setGreeting() {
     const hour = new Date().getHours()
@@ -149,7 +307,7 @@ Page({
     const month = d.getMonth() + 1
     const day = d.getDate()
     const weekday = WEEKDAYS[d.getDay()]
-    const isToday = formatDate(d) === formatDate(new Date())
+    const isToday = formatDate(d) === shanghaiTodayStr()
     this.setData({
       displayDate: `${month}月${day}日`,
       weekday: isToday ? '今天' : `周${weekday}`
@@ -163,10 +321,10 @@ Page({
   /** 生成某个月的日历天数数组 */
   _generateCalendarDays(year, month) {
     // month 是 1-12
-    const firstDay = new Date(year, month - 1, 1).getDay()  // 0=日
+    const firstDay = new Date(year, month - 1, 1).getDay() // 0=日
     const daysInMonth = new Date(year, month, 0).getDate()
     const daysInPrevMonth = new Date(year, month - 1, 0).getDate()
-    const today = formatDate(new Date())
+    const today = shanghaiTodayStr()
 
     const days = []
 
@@ -224,7 +382,12 @@ Page({
   /** 上个月 */
   onCalendarPrevMonth() {
     let { _calendarYear: year, _calendarMonth: month } = this.data
-    if (month === 1) { year--; month = 12 } else { month-- }
+    if (month === 1) {
+      year--
+      month = 12
+    } else {
+      month--
+    }
     const days = this._generateCalendarDays(year, month)
     this.setData({
       _calendarYear: year,
@@ -238,7 +401,21 @@ Page({
   /** 下个月 */
   onCalendarNextMonth() {
     let { _calendarYear: year, _calendarMonth: month } = this.data
-    if (month === 12) { year++; month = 1 } else { month++ }
+    let ny = year
+    let nm = month + 1
+    if (nm === 13) {
+      ny++
+      nm = 1
+    }
+    // 修复：下月第一天超过未来 3 天（今天+2）时禁止翻页，与可预约范围保持一致
+    const nextFirst = new Date(ny, nm - 1, 1)
+    const maxDate = new Date(`${shanghaiDateStr(2)}T23:59:59+08:00`)
+    if (nextFirst > maxDate) {
+      wx.showToast({ title: '最多可查看未来3天', icon: 'none' })
+      return
+    }
+    year = ny
+    month = nm
     const days = this._generateCalendarDays(year, month)
     this.setData({
       _calendarYear: year,
@@ -265,9 +442,14 @@ Page({
     const date = e.currentTarget.dataset.date
     if (!date) return
     // 修复：禁止选择过去日期，与 prevDay/nextDay 保持一致
-    const today = formatDate(new Date())
+    const today = shanghaiTodayStr()
     if (date < today) {
       wx.showToast({ title: '不能查看过去日期', icon: 'none' })
+      return
+    }
+    // 禁止选择超过未来 3 天（与预约页可约日期范围保持一致；东八区字符串比较，避免本地时区偏差）
+    if (date > shanghaiDateStr(2)) {
+      wx.showToast({ title: '最多可查看未来3天', icon: 'none' })
       return
     }
     this.setData({ currentDate: date })
@@ -278,8 +460,6 @@ Page({
   },
 
   async loadData() {
-    // 标记加载时间，防止短时间内重复加载
-    this._lastLoadTime = Date.now()
     await withLoading(this, 'list', async () => {
       const [roomsRes, bookingsRes] = await Promise.all([
         api.getRooms(),
@@ -296,10 +476,10 @@ Page({
         if (!bookingsByRoom[b.roomId]) bookingsByRoom[b.roomId] = []
         bookingsByRoom[b.roomId].push(b)
       })
-      const today = formatDate(new Date())
+      const today = shanghaiTodayStr()
       const isToday = this.data.currentDate === today
       const nowTime = formatTime(new Date())
-      const rooms = rawRooms.map((room) => {
+      const rooms = rawRooms.map(room => {
         const roomBookings = bookingsByRoom[room._id] || []
         // 仅统计今日进行中/待开始的预约
         let activeBookingCount = roomBookings.length
@@ -310,15 +490,16 @@ Page({
           visibleBars = roomBookings.filter(b => b.endTime > nowTime)
         }
         // 用 booking 数据的内容摘要作为 key，避免每次 Date.now() 全量重建
-        const bookingKey = visibleBars.length > 0
-          ? visibleBars.map(b => b.startTime + b.endTime + b.userId).join('|')
-          : ''
+        const bookingKey =
+          visibleBars.length > 0
+            ? visibleBars.map(b => b.startTime + b.endTime + b.userId).join('|')
+            : ''
         return {
           ...room,
           _timeSlots: buildTimeSlotStatus(roomBookings, timeSlots),
           _bookingBars: buildBookingBars(visibleBars),
           _bookingCount: activeBookingCount,
-          _updateKey: room._id + (bookingKey ? '_' + bookingKey : '')
+          _updateKey: room._id + (bookingKey ? `_${bookingKey}` : '')
         }
       })
       // 预加载其他 Tab 数据（闲时加载）
@@ -333,17 +514,11 @@ Page({
     })
   },
 
-  /** 翻页钟动画 */
-  _triggerDateFlip() {
-    // 翻页钟效果：通过 _dateFlipKey 触发 CSS 动画类变更
-    this.setData({ _dateFlipKey: Date.now() })
-  },
-
   prevDay() {
     const d = new Date(this.data.currentDate)
     d.setDate(d.getDate() - 1)
     const newDate = formatDate(d)
-    const today = formatDate(new Date())
+    const today = shanghaiTodayStr()
     // 修复：禁止翻到过去日期
     if (newDate < today) {
       wx.showToast({ title: '不能查看过去日期', icon: 'none' })
@@ -353,7 +528,6 @@ Page({
     this.updateDateDisplay()
     // 保留旧数据，新数据到达后自动替换，避免闪烁
     this.setData({ _dateLoading: true })
-    this._triggerDateFlip()
     this.loadData()
     // 如果加载超时则强制显示加载态
     if (this._dateLoadTimer) clearTimeout(this._dateLoadTimer)
@@ -366,20 +540,16 @@ Page({
     const d = new Date(this.data.currentDate)
     d.setDate(d.getDate() + 1)
     const newDate = formatDate(d)
-    const today = formatDate(new Date())
-    // 计算最大可预约日期（今天+6天，与预约页保持一致）
-    const maxDate = new Date()
-    maxDate.setDate(maxDate.getDate() + 6)
-    const maxDateStr = formatDate(maxDate)
+    // 计算最大可查看日期（今天+2天，共3天，与预约页保持一致；东八区）
+    const maxDateStr = shanghaiDateStr(2)
     if (newDate > maxDateStr) {
-      wx.showToast({ title: '最多可查看未来7天', icon: 'none' })
+      wx.showToast({ title: '最多可查看未来3天', icon: 'none' })
       return
     }
     this.setData({ currentDate: newDate })
     this.updateDateDisplay()
     // 保留旧数据，新数据到达后自动替换，避免闪烁
     this.setData({ _dateLoading: true })
-    this._triggerDateFlip()
     this.loadData()
     if (this._dateLoadTimer) clearTimeout(this._dateLoadTimer)
     this._dateLoadTimer = setTimeout(() => {
@@ -414,14 +584,23 @@ Page({
 
   onBook(e) {
     const { roomName, time } = e.detail
-    safeNavigateTo(`/pages/booking/booking/booking?date=${this.data.currentDate}&time=${time}&room=${roomName}`)
+    safeNavigateTo(
+      `/pages/booking/booking/booking?date=${this.data.currentDate}&time=${time}&room=${roomName}`
+    )
   },
 
   onShareAppMessage() {
     return {
-      title: '青年社区 - 活动室预约',
+      title: '梅林青年共创空间 - 活动室预约',
       path: 'pages/index/index',
       imageUrl: '/images/logo.png'
+    }
+  },
+
+  /** 分享到朋友圈（仅 Android + 正式版可见；imageUrl 需 https 网络图，省略则用页面截图） */
+  onShareTimeline() {
+    return {
+      title: '梅林青年共创空间 - 活动室预约'
     }
   }
 })

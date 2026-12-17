@@ -1,0 +1,89 @@
+/* 商品管理页样式 */
+.product-list {
+  padding: 12px 16px;
+}
+.product-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+.product-info {
+  flex: 1;
+}
+.product-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  display: block;
+}
+.product-category {
+  font-size: 12px;
+  color: #999;
+  display: block;
+  margin-top: 2px;
+}
+.product-price {
+  font-size: 15px;
+  color: #e67e22;
+  font-weight: 500;
+  display: block;
+  margin-top: 4px;
+}
+.product-status {
+  text-align: right;
+}
+.status-tag {
+  font-size: 12px;
+  display: block;
+  margin-bottom: 6px;
+}
+.status-tag.online {
+  color: #27ae60;
+}
+.status-tag.offline {
+  color: #e74c3c;
+}
+.toggle-btn {
+  font-size: 12px;
+  padding: 4px 14px;
+  border-radius: 14px;
+  border: none;
+  line-height: 1.8;
+}
+.toggle-btn::after {
+  border: none;
+}
+.toggle-btn.offline-btn {
+  color: #e74c3c;
+  background: #fdf2f2;
+}
+.toggle-btn.online-btn {
+  color: #27ae60;
+  background: #f0faf0;
+}
+.tip-section {
+  padding: 16px;
+  text-align: center;
+}
+.tip-text {
+  font-size: 12px;
+  color: #bbb;
+}
+
+.theme-dark .product-item {
+  background: #1e1e1e;
+}
+.theme-dark .product-name {
+  color: #e0e0e0;
+}
+.theme-dark .toggle-btn.offline-btn {
+  background: #3a1a1a;
+}
+.theme-dark .toggle-btn.online-btn {
+  background: #1a3a1a;
+}

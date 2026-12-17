@@ -1,0 +1,182 @@
+/* 订单管理页样式 v1.1 — 加 .admin-orders-page 前缀避免与 myOrders 冲突 */
+.admin-orders-page .order-notify-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #fff8e6;
+  border-bottom: 1px solid #f5e6c8;
+}
+.admin-orders-page .notify-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+.admin-orders-page .notify-icon {
+  font-size: 16px;
+}
+.admin-orders-page .notify-text {
+  font-size: 13px;
+  color: #8a6d3b;
+}
+.admin-orders-page .subscribe-btn {
+  padding: 5px 14px;
+  font-size: 13px;
+  color: #fff;
+  background: #4a90d9;
+  border-radius: 15px;
+  line-height: 1.8;
+  margin: 0;
+}
+.admin-orders-page .subscribe-btn.subscribed {
+  background: #ccc;
+}
+.admin-orders-page .subscribe-hint {
+  font-size: 12px;
+  color: #999;
+}
+.admin-orders-page .status-tabs {
+  display: flex;
+  padding: 8px 16px;
+  gap: 8px;
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+}
+.admin-orders-page .status-tab {
+  padding: 6px 16px;
+  font-size: 14px;
+  color: #666;
+  border-radius: 16px;
+  background: #f5f5f5;
+}
+.admin-orders-page .status-tab.active {
+  color: #fff;
+  background: #4a90d9;
+  font-weight: 500;
+}
+.admin-orders-page .order-list {
+  padding: 12px 16px 80px;
+}
+.admin-orders-page .order-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+.admin-orders-page .order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.admin-orders-page .order-user {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+}
+.admin-orders-page .order-code {
+  font-size: 18px;
+  font-weight: 700;
+  color: #6b4226;
+  letter-spacing: 2px;
+}
+.admin-orders-page .order-item-text {
+  display: block;
+  font-size: 14px;
+  color: #666;
+}
+.admin-orders-page .order-note {
+  font-size: 12px;
+  color: #999;
+  margin-top: 6px;
+  padding: 4px 8px;
+  background: #f9f9f9;
+  border-radius: 6px;
+}
+.admin-orders-page .order-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f5f5f5;
+}
+.admin-orders-page .order-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.admin-orders-page .order-time {
+  font-size: 12px;
+  color: #999;
+}
+.admin-orders-page .order-amount {
+  font-size: 14px;
+  color: #e67e22;
+  font-weight: 500;
+}
+.admin-orders-page .pickup-btn {
+  font-size: 14px;
+  color: #fff;
+  background: #27ae60;
+  padding: 6px 20px;
+  border-radius: 18px;
+  border: none;
+  line-height: 1.8;
+}
+.admin-orders-page .pickup-btn::after {
+  border: none;
+}
+.admin-orders-page .stats-card {
+  margin: 12px 16px;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+.admin-orders-page .stats-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: #333;
+  display: block;
+  margin-bottom: 8px;
+}
+.admin-orders-page .stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: #666;
+}
+
+.theme-dark .admin-orders-page .status-tabs {
+  background: #1e1e1e;
+  border-color: #2a2a2a;
+}
+.theme-dark .admin-orders-page .status-tab {
+  background: #2a2a2a;
+  color: #999;
+}
+.theme-dark .admin-orders-page .order-card {
+  background: #1e1e1e;
+}
+.theme-dark .admin-orders-page .order-user {
+  color: #e0e0e0;
+}
+.theme-dark .admin-orders-page .order-item-text {
+  color: #999;
+}
+.theme-dark .admin-orders-page .order-note {
+  background: #2a2a2a;
+}
+.theme-dark .admin-orders-page .order-footer {
+  border-color: #2a2a2a;
+}
+.theme-dark .admin-orders-page .stats-card {
+  background: #1e1e1e;
+}
+.theme-dark .admin-orders-page .stats-title {
+  color: #e0e0e0;
+}

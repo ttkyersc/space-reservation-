@@ -6,8 +6,14 @@ Page({
     _theme: 'light',
     _authorized: false,
     stats: {
-      totalUsers: 0, totalBookings: 0, totalEvents: 0, totalFeedbacks: 0,
-      frozenUsers: 0, completedBookings: 0, noshowBookings: 0
+      totalUsers: 0,
+      totalBookings: 0,
+      totalEvents: 0,
+      totalFeedbacks: 0,
+      frozenUsers: 0,
+      completedBookings: 0,
+      noshowBookings: 0,
+      roomCount: 0
     }
   },
 
@@ -49,7 +55,8 @@ Page({
           totalFeedbacks: s.totalFeedbacks || 0,
           frozenUsers: s.frozenUsers || 0,
           completedBookings: s.completedBookings || 0,
-          noshowBookings: s.noshowBookings || 0
+          noshowBookings: s.noshowBookings || 0,
+          roomCount: s.roomCount || 0
         }
       })
     } catch (err) {

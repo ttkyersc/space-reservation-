@@ -11,12 +11,12 @@ jobs:
     name: Lint & Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
           cache: 'npm'
 
       - name: Install dependencies
@@ -25,15 +25,21 @@ jobs:
       - name: Lint JavaScript
         run: npm run lint
 
+      - name: Check formatting (prettier)
+        run: npm run format:check
+
+      - name: Verify shared cloud-common module is in sync
+        run: node scripts/sync-common.js --check
+
+      - name: Verify subscribe template ID consistency
+        run: npm run check:templates
+
       - name: Run unit tests
         run: npm run test:unit
 
-      - name: Syntax check cloud functions
-        run: |
-          for f in cloudfunctions/*/index.js; do
-            node --check "$f" && echo "✅ $f" || exit 1
-          done
+      - name: Syntax check all JS
+        run: npm run syntax
 
-      - name: Syntax check miniprogram
-        run: |
-          find miniprogram -name '*.js' -not -path '*/node_modules/*' -exec node --check {} \;
+      - name: Commit message lint
+        if: github.event_name == 'push'
+        run: npx commitlint --from HEAD~1 --to HEAD

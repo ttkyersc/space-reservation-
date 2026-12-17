@@ -1,3 +1,4 @@
+<wxs src="../../../utils/anim.wxs" module="anim" />
 <!-- 积分页 v3.0 — 美化版 -->
 <view class="page-container theme-{{_theme}} page-enter-list">
   <skeleton wx:if="{{_loading}}" type="list" />
@@ -28,7 +29,7 @@
       <view
         class="log-item fade-in-up"
         wx:for="{{logs}}" wx:key="_id"
-        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+        style="animation-delay: {{anim.delay(index)}}s"
       >
         <view class="log-info">
           <text class="log-desc">{{item.desc}}</text>

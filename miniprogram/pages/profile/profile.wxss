@@ -23,8 +23,9 @@
   left: -50%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(circle at 30% 30%, var(--color-primary-lighter), transparent 60%),
-              radial-gradient(circle at 70% 70%, var(--color-primary-light), transparent 50%);
+  background:
+    radial-gradient(circle at 30% 30%, var(--color-primary-lighter), transparent 60%),
+    radial-gradient(circle at 70% 70%, var(--color-primary-light), transparent 50%);
   opacity: 0.5;
   z-index: 0;
   animation: gradientBreath 8s ease infinite;
@@ -80,7 +81,6 @@
   margin-bottom: 4px;
 }
 
-
 .profile-name-input {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
@@ -100,32 +100,34 @@
 }
 
 .wechat-info-btn {
-  background: rgba(255,255,255,0.2);
-  color: #FFFFFF;
-  border: 1px solid rgba(255,255,255,0.4);
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: var(--radius-round);
   padding: 6px 20px;
   font-size: var(--font-size-sm);
   margin-bottom: var(--spacing-md);
   position: relative;
   z-index: 1;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .wechat-info-btn:active {
-  background: rgba(255,255,255,0.35);
-  border-color: rgba(255,255,255,0.6);
+  background: rgba(255, 255, 255, 0.35);
+  border-color: rgba(255, 255, 255, 0.6);
 }
 
 .theme-dark .wechat-info-btn {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.2);
-  color: #E0E0E0;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #e0e0e0;
 }
 
 .theme-dark .wechat-info-btn:active {
-  background: rgba(255,255,255,0.2);
-  border-color: rgba(255,255,255,0.3);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .profile-id {
@@ -156,21 +158,21 @@
 
 .points-label {
   font-size: var(--font-size-sm);
-  color: rgba(255,255,255,0.8);
+  color: rgba(255, 255, 255, 0.8);
   font-weight: var(--font-weight-medium);
 }
 
 .points-num {
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
-  color: #FFFFFF;
+  color: #ffffff;
   font-variant-numeric: tabular-nums;
   animation: countUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
 .points-arrow {
   font-size: 20px;
-  color: rgba(255,255,255,0.7);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 /* ===== 菜单列表 ===== */
@@ -221,11 +223,21 @@
   font-size: 18px;
 }
 
-.menu-icon-blue { background: var(--color-primary-light); }
-.menu-icon-green { background: var(--color-success-light); }
-.menu-icon-orange { background: var(--color-warning-light); }
-.menu-icon-purple { background: var(--color-secondary-light); }
-.menu-icon-red { background: var(--color-danger-light); }
+.menu-icon-blue {
+  background: var(--color-primary-light);
+}
+.menu-icon-green {
+  background: var(--color-success-light);
+}
+.menu-icon-orange {
+  background: var(--color-warning-light);
+}
+.menu-icon-purple {
+  background: var(--color-secondary-light);
+}
+.menu-icon-red {
+  background: var(--color-danger-light);
+}
 
 .menu-item-text {
   font-size: var(--font-size-base);
@@ -249,12 +261,11 @@
   color: var(--color-text-disabled);
 }
 
-
-
 /* ===== 暗黑主题适配 ===== */
 .theme-dark .profile-header::before {
-  background: radial-gradient(circle at 30% 30%, var(--color-primary-light), transparent 60%),
-              radial-gradient(circle at 70% 70%, var(--color-primary-light), transparent 50%);
+  background:
+    radial-gradient(circle at 30% 30%, var(--color-primary-light), transparent 60%),
+    radial-gradient(circle at 70% 70%, var(--color-primary-light), transparent 50%);
   opacity: 0.3;
 }
 
@@ -262,9 +273,159 @@
   background: var(--color-surface-secondary);
 }
 
-.theme-dark .menu-icon-blue { background: var(--color-primary-light); }
-.theme-dark .menu-icon-green { background: var(--color-success-light); }
-.theme-dark .menu-icon-orange { background: var(--color-warning-light); }
-.theme-dark .menu-icon-purple { background: var(--color-secondary-light); }
-.theme-dark .menu-icon-red { background: var(--color-danger-light); }
-.theme-dark .menu-icon-brown { background: #3a2a1a; }
+.theme-dark .menu-icon-blue {
+  background: var(--color-primary-light);
+}
+.theme-dark .menu-icon-green {
+  background: var(--color-success-light);
+}
+.theme-dark .menu-icon-orange {
+  background: var(--color-warning-light);
+}
+.theme-dark .menu-icon-purple {
+  background: var(--color-secondary-light);
+}
+.theme-dark .menu-icon-red {
+  background: var(--color-danger-light);
+}
+
+/* ===== 完善资料引导弹窗 ===== */
+.guide-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--spacing-2xl);
+}
+
+.guide-card {
+  width: 100%;
+  max-width: 320px;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-2xl) var(--spacing-xl) var(--spacing-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: var(--shadow-lg);
+  animation: guidePop 0.25s ease-out;
+}
+
+@keyframes guidePop {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.guide-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.guide-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+  margin: var(--spacing-xs) 0 var(--spacing-lg);
+  text-align: center;
+}
+
+.guide-avatar-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.guide-avatar-btn {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  padding: 0;
+  background: var(--color-primary-gradient);
+  border: 3px solid var(--color-primary-light);
+  line-height: 0;
+}
+
+.guide-avatar-btn::after {
+  border: none;
+}
+
+.guide-avatar-img {
+  width: 100%;
+  height: 100%;
+}
+
+.guide-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 34px;
+  font-weight: var(--font-weight-bold);
+}
+
+.guide-album-btn {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-link);
+  padding: 6px 12px;
+}
+
+.guide-name-input {
+  width: 220px;
+  margin-top: var(--spacing-lg);
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  text-align: center;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px;
+}
+
+.guide-name-input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.guide-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+  width: 100%;
+}
+
+.guide-btn {
+  flex: 1;
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-base);
+  padding: 10px 0;
+  line-height: 1.4;
+}
+
+.guide-btn::after {
+  border: none;
+}
+
+.guide-btn-skip {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+}
+
+.guide-btn-done {
+  background: var(--color-primary-gradient);
+  color: #ffffff;
+}

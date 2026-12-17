@@ -1,6 +1,8 @@
 {
-  "navigationBarTitleText": "青年社区",
+  "navigationBarTitleText": "梅林青年共创空间",
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",
-  "usingComponents": {}
+  "usingComponents": {
+    "plum-blossom": "/components/plumBlossom/plumBlossom"
+  }
 }

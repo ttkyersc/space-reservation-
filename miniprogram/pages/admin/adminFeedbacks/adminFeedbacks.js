@@ -3,9 +3,21 @@ const { showToast } = require('../../../utils/util')
 const api = require('../../../utils/api')
 
 Page({
-  data: { _loading: false, _loadingType: 'list', _empty: false, _theme: 'light', _error: false, _errorMessage: '', feedbacks: [] },
+  data: {
+    _loading: false,
+    _loadingType: 'list',
+    _empty: false,
+    _theme: 'light',
+    _error: false,
+    _errorMessage: '',
+    feedbacks: []
+  },
 
-  onLoad() { const app = getApp(); this.setData({ _theme: app.globalData.theme || 'light' }); this.loadData() },
+  onLoad() {
+    const app = getApp()
+    this.setData({ _theme: app.globalData.theme || 'light' })
+    this.loadData()
+  },
 
   async loadData() {
     await withLoading(this, 'list', async () => {

@@ -40,7 +40,9 @@
   text-align: center;
   font-size: var(--font-size-lg);
   border: none;
-  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
 }
 .btn-primary:active {
   opacity: 0.85;
@@ -56,7 +58,9 @@
   text-align: center;
   font-size: var(--font-size-lg);
   border: 1px solid var(--color-primary);
-  transition: opacity var(--transition-fast), border-color var(--transition-fast);
+  transition:
+    opacity var(--transition-fast),
+    border-color var(--transition-fast);
 }
 .btn-secondary:active {
   opacity: 0.75;
@@ -86,8 +90,8 @@
   bottom: calc(55px + env(safe-area-inset-bottom, 0px));
   width: 56px;
   height: 56px;
-  background: #4A90D9;
-  color: #FFFFFF;
+  background: #4a90d9;
+  color: #ffffff;
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -114,9 +118,11 @@
 /* ===== 标签 ===== */
 .tag {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
+  padding: 3px 10px;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
 }
 .tag-primary {
   background: var(--color-primary-light);
@@ -153,7 +159,9 @@
   font-size: var(--font-size-base);
   border: 1px solid var(--color-border);
   color: var(--color-text-primary);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 .search-input:focus {
   border-color: var(--color-primary);
@@ -168,7 +176,9 @@
   font-size: var(--font-size-lg);
   border: 1px solid var(--color-border);
   color: var(--color-text-primary);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 .form-input:focus {
   border-color: var(--color-primary);
@@ -183,7 +193,9 @@
   color: var(--color-text-primary);
   width: 100%;
   min-height: 100px;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 .form-textarea:focus {
   border-color: var(--color-primary);
@@ -214,7 +226,14 @@
 }
 .divider-gradient {
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-border), var(--color-primary), var(--color-border), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-border),
+    var(--color-primary),
+    var(--color-border),
+    transparent
+  );
   margin: var(--spacing-lg) 0;
   opacity: 0.6;
 }
@@ -297,7 +316,8 @@
 }
 
 /* ===== 图片 ===== */
-img, image {
+img,
+image {
   max-width: 100%;
   height: auto;
 }
@@ -314,7 +334,7 @@ img, image {
   overflow: hidden;
 }
 .ripple::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 50%;
   left: 50%;
@@ -323,7 +343,10 @@ img, image {
   background: rgba(255, 255, 255, 0.25);
   border-radius: var(--radius-full);
   transform: translate(-50%, -50%);
-  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1), height 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    width 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   opacity: 0;
   pointer-events: none;
 }
@@ -336,7 +359,9 @@ img, image {
 
 /* 按钮点击缩放 */
 .btn-press {
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast) !important;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast) !important;
 }
 .btn-press:active {
   transform: scale(0.95) !important;
@@ -345,7 +370,9 @@ img, image {
 
 /* 列表项点击高亮 */
 .list-item-press {
-  transition: background var(--transition-fast), transform var(--transition-fast);
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast);
 }
 .list-item-press:active {
   background: var(--color-bg-secondary);
@@ -354,7 +381,9 @@ img, image {
 
 /* 卡片按压增强 */
 .card-press {
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast) !important;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast) !important;
 }
 .card-press:active {
   transform: translateY(-2px) scale(1.01);
@@ -399,6 +428,13 @@ img, image {
   animation: slotBreatheDark 4s ease-in-out infinite;
 }
 @keyframes slotBreatheDark {
-  0%, 100% { background: #2A2A2A; border-color: #3A3A3A; }
-  50% { background: #1A3A2A; border-color: #2E7D32; }
+  0%,
+  100% {
+    background: #2a2a2a;
+    border-color: #3a3a3a;
+  }
+  50% {
+    background: #1a3a2a;
+    border-color: #2e7d32;
+  }
 }

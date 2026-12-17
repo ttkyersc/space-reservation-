@@ -1,3 +1,4 @@
+<wxs src="../../../utils/anim.wxs" module="anim" />
 <!-- 用户管理 v3.1 — 移除搜索框（不开放用户搜索） -->
 <view class="page-container theme-{{_theme}} page-enter-admin">
   <skeleton wx:if="{{_loading}}" type="list" />
@@ -6,7 +7,7 @@
     <view
       class="user-item fade-in-up card-press"
       wx:for="{{users}}" wx:key="_id"
-      style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      style="animation-delay: {{anim.delay(index)}}s"
     >
       <view class="user-info">
         <view class="user-avatar">

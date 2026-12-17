@@ -3,11 +3,41 @@ Page({
   data: {
     _theme: 'light',
     settings: [
-      { key: 'booking', label: '预约成功通知', desc: '预约会议室成功后推送', tmplId: TEMPLATES.BOOKING_SUCCESS, enabled: false },
-      { key: 'reminder', label: '活动提醒通知', desc: '报名活动开始前推送', tmplId: TEMPLATES.EVENT_REMINDER, enabled: false },
-      { key: 'cancel', label: '预约取消通知', desc: '预约被取消时推送', tmplId: TEMPLATES.BOOKING_CANCEL, enabled: false },
-      { key: 'penalty', label: '爽约提醒通知', desc: '被标记爽约时推送', tmplId: TEMPLATES.PENALTY_NOTICE, enabled: false },
-      { key: 'announcement', label: '公告通知', desc: '新公告发布时推送', tmplId: TEMPLATES.ANNOUNCEMENT, enabled: false }
+      {
+        key: 'booking',
+        label: '预约成功通知',
+        desc: '预约会议室成功后推送',
+        tmplId: TEMPLATES.BOOKING_SUCCESS,
+        enabled: false
+      },
+      {
+        key: 'reminder',
+        label: '活动提醒通知',
+        desc: '报名活动开始前推送',
+        tmplId: TEMPLATES.EVENT_REMINDER,
+        enabled: false
+      },
+      {
+        key: 'cancel',
+        label: '预约取消通知',
+        desc: '预约被取消时推送',
+        tmplId: TEMPLATES.BOOKING_CANCEL,
+        enabled: false
+      },
+      {
+        key: 'penalty',
+        label: '爽约提醒通知',
+        desc: '被标记爽约时推送',
+        tmplId: TEMPLATES.PENALTY_NOTICE,
+        enabled: false
+      },
+      {
+        key: 'announcement',
+        label: '公告通知',
+        desc: '新公告发布时推送',
+        tmplId: TEMPLATES.ANNOUNCEMENT,
+        enabled: false
+      }
     ]
   },
   onLoad() {
@@ -24,7 +54,9 @@ Page({
       const subs = wx.getStorageSync('youth_cache_subscriptions') || {}
       const settings = this.data.settings.map(s => ({ ...s, enabled: !!subs[s.key] }))
       this.setData({ settings })
-    } catch (e) {}
+    } catch (e) {
+      /* ignore */
+    }
   },
   async onToggle(e) {
     const key = e.currentTarget.dataset.key
@@ -49,8 +81,13 @@ Page({
       const subs = wx.getStorageSync('youth_cache_subscriptions') || {}
       subs[key] = enabled
       wx.setStorageSync('youth_cache_subscriptions', subs)
-      const settings = this.data.settings.map(s => ({ ...s, enabled: s.key === key ? enabled : s.enabled }))
+      const settings = this.data.settings.map(s => ({
+        ...s,
+        enabled: s.key === key ? enabled : s.enabled
+      }))
       this.setData({ settings })
-    } catch (e) {}
+    } catch (e) {
+      /* ignore */
+    }
   }
 })

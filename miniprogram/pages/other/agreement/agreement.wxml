@@ -2,10 +2,10 @@
   <view class="policy-content fade-in-up">
     <text class="policy-title">用户协议</text>
     <text class="policy-updated">更新日期：2024年1月1日</text>
-    <view class="policy-section"><text class="policy-section-title">一、总则</text><text class="policy-text">1.1 青年社区小程序（以下简称"本平台"）由青年社区团队运营，为用户提供会议室预约、活动组织、公告通知等服务。\n1.2 使用本平台前，请您仔细阅读本协议。使用本平台即表示您同意接受本协议的所有条款。</text></view>
+    <view class="policy-section"><text class="policy-section-title">一、总则</text><text class="policy-text">1.1 梅林青年共创空间小程序（以下简称"本平台"）由梅林青年共创空间团队运营，为用户提供会议室预约、活动组织、公告通知等服务。\n1.2 使用本平台前，请您仔细阅读本协议。使用本平台即表示您同意接受本协议的所有条款。</text></view>
     <view class="policy-section"><text class="policy-section-title">二、用户行为规范</text><text class="policy-text">2.1 用户应遵守国家法律法规，不得利用本平台从事违法违规活动。\n2.2 用户应如实填写个人信息，不得冒用他人身份。\n2.3 用户预约会议室后应按时使用，连续爽约将导致预约功能被冻结。\n2.4 用户发布活动内容应真实、健康、积极，不得包含虚假、违法或不良信息。</text></view>
     <view class="policy-section"><text class="policy-section-title">三、积分规则</text><text class="policy-text">3.1 用户可通过签到、参加活动、发布活动等方式获得积分。\n3.2 爽约将被扣除积分，积分不足时将影响预约功能。\n3.3 积分仅限本平台内使用，不可兑换现金。</text></view>
     <view class="policy-section"><text class="policy-section-title">四、免责声明</text><text class="policy-text">4.1 本平台为社区服务平台，不对用户自行组织的活动内容承担责任。\n4.2 因不可抗力或系统维护导致的服务中断，本平台不承担责任。\n4.3 本平台保留在法律允许范围内修改本协议的权利。</text></view>
-    <view class="policy-footer"><text class="policy-footer-text">青年社区 · 用户协议</text></view>
+    <view class="policy-footer"><text class="policy-footer-text">梅林青年共创空间 · 用户协议</text></view>
   </view>
 </view>

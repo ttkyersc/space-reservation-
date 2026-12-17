@@ -46,6 +46,13 @@
   display: block;
 }
 
+/* 公告正文：保留换行/分段（管理员输入的多行内容正确展示） */
+.announcement-content {
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
 .announcement-footer-bar {
   text-align: center;
   padding: var(--spacing-2xl) 0;

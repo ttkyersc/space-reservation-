@@ -1,5 +1,5 @@
 /**
- * design-tokens.js — 青年社区 Design Tokens (JS 端)
+ * design-tokens.js — 梅林青年共创空间 Design Tokens (JS 端)
  * 供 JS 动态获取 token 值，如设置导航栏颜色、动态计算等
  *
  * 用法:
@@ -53,7 +53,7 @@ const tokens = {
     '--shadow-lg': '0 4px 16px rgba(0,0,0,0.1)',
     '--shadow-primary': '0 4px 12px rgba(74,144,217,0.4)',
     '--navbar-bg': '#4A90D9',
-    '--navbar-text': '#FFFFFF',
+    '--navbar-text': '#FFFFFF'
   },
   dark: {
     '--color-primary': '#5B9FE8',
@@ -99,7 +99,7 @@ const tokens = {
     '--shadow-lg': '0 4px 16px rgba(0,0,0,0.4)',
     '--shadow-primary': '0 4px 12px rgba(91,159,232,0.3)',
     '--navbar-bg': '#1A1A1A',
-    '--navbar-text': '#FFFFFF',
+    '--navbar-text': '#FFFFFF'
   }
 }
 
@@ -110,15 +110,16 @@ const tokens = {
  * @returns {string}
  */
 function getToken(tokenName, theme) {
-  if (!theme) {
+  let resolvedTheme = theme
+  if (!resolvedTheme) {
     try {
       const app = getApp()
-      theme = app?.globalData?.theme || 'light'
+      resolvedTheme = app?.globalData?.theme || 'light'
     } catch {
-      theme = 'light'
+      resolvedTheme = 'light'
     }
   }
-  return tokens[theme]?.[tokenName] || ''
+  return tokens[resolvedTheme]?.[tokenName] || ''
 }
 
 /**

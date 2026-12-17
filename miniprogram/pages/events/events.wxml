@@ -1,3 +1,4 @@
+<wxs src="../../utils/anim.wxs" module="anim" />
 <!-- 活动页 v3.0 — 美化版 -->
 <view class="page-container theme-{{_theme}} page-enter-list">
   <!-- 骨架屏 -->
@@ -8,27 +9,7 @@
   
   <view wx:else>
     
-    <!-- 分类 Tab（弹性下划线） -->
-    <scroll-view class="category-tabs" scroll-x show-scrollbar="{{false}}" enable-flex>
-      <view class="category-tabs-inner" id="categoryTabs">
-        <view
-          class="category-tab {{currentCategory === cat ? 'active' : ''}}"
-          wx:for="{{categories}}" wx:key="index"
-          data-cat="{{item}}" data-index="{{index}}"
-          bindtap="onCategoryTap"
-        >
-          <text>{{item}}</text>
-        </view>
-        <!-- 弹性指示器 -->
-        <view
-          class="tab-indicator-elastic"
-          style="transform: translateX({{_tabIndicatorLeft}}px); width: {{_tabIndicatorWidth}}px"
-          wx:if="{{_tabIndicatorWidth > 0}}"
-        ></view>
-      </view>
-    </scroll-view>
-
-    <!-- 状态 Tab -->
+    <!-- 状态 Tab（分类已移除，仅时间状态筛选） -->
     <view class="status-tabs">
       <view
         class="status-tab {{currentStatus === item ? 'active' : ''}}"
@@ -45,12 +26,13 @@
         class="event-card fade-in-up card-press"
         wx:for="{{filteredEvents}}" wx:key="_id"
         data-id="{{item._id}}" bindtap="goToDetail"
-        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+        style="animation-delay: {{anim.delay(index)}}s"
       >
         <view class="event-card-header">
           <text class="event-title">{{item.title}}</text>
           <view class="event-tags-row">
             <text class="tag tag-primary">{{item.category || '其他'}}</text>
+            <text class="tag tag-warning" wx:if="{{item._reviewText}}">{{item._reviewText}}</text>
             <text class="tag tag-{{item._status === 'ended' ? 'danger' : item._status === 'active' ? 'success' : 'warning'}}">{{item._statusText}}</text>
           </view>
         </view>

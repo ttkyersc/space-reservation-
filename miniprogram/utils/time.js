@@ -62,14 +62,23 @@ function buildTimeSlotStatus(bookings, timeSlots) {
     while (idx < sorted.length && sorted[idx].endTime && sorted[idx].endTime <= time) {
       idx++
     }
-    const booked = idx < sorted.length && time >= sorted[idx].startTime && time < sorted[idx].endTime
-      ? sorted[idx]
-      : null
+    const booked =
+      idx < sorted.length && time >= sorted[idx].startTime && time < sorted[idx].endTime
+        ? sorted[idx]
+        : null
     return {
       time,
       status: booked ? 'booked' : 'free',
-      userName: booked ? (booked.userName && booked.userName !== 'undefined' && booked.userName !== 'null' ? booked.userName : '') : '',
-      purpose: booked ? (booked.purpose && booked.purpose !== 'undefined' ? booked.purpose : '') : ''
+      userName: booked
+        ? booked.userName && booked.userName !== 'undefined' && booked.userName !== 'null'
+          ? booked.userName
+          : ''
+        : '',
+      purpose: booked
+        ? booked.purpose && booked.purpose !== 'undefined'
+          ? booked.purpose
+          : ''
+        : ''
     }
   })
 }
@@ -86,7 +95,40 @@ function formatTimeDisplay(date) {
     const h = String(d.getHours()).padStart(2, '0')
     const min = String(d.getMinutes()).padStart(2, '0')
     return `${y}-${m}-${day} ${h}:${min}`
-  } catch { return String(date) }
+  } catch {
+    return String(date)
+  }
+}
+
+/**
+ * 东八区（Asia/Shanghai）日期工具
+ * 云函数统一 process.env.TZ='Asia/Shanghai'，前端“今天/明天/后天”必须用东八区墙钟，
+ * 避免用户手机时区非东八区（如 UTC/美西）时与服务端偏差 1 天。
+ */
+function shanghaiDateStr(days) {
+  const now = new Date()
+  const sh = new Date(now.getTime() + 8 * 60 * 60 * 1000 + (days || 0) * 24 * 60 * 60 * 1000)
+  const pad = n => String(n).padStart(2, '0')
+  return `${sh.getUTCFullYear()}-${pad(sh.getUTCMonth() + 1)}-${pad(sh.getUTCDate())}`
+}
+function shanghaiTodayStr() {
+  return shanghaiDateStr(0)
+}
+
+/**
+ * 东八区 wall-clock 日期时间 → 绝对时间戳
+ * 与服务端 process.env.TZ='Asia/Shanghai' 下 new Date(y,m,d,h,min) 的语义一致；
+ * 前端在任意时区（含非东八区）构造预约开始时刻时均应使用本函数，避免差 1 天/1 小时。
+ * @param {string} dateStr - 'YYYY-MM-DD'
+ * @param {string} timeStr - 'HH:mm'
+ * @returns {number} 时间戳（毫秒），无效输入返回 NaN
+ */
+function shanghaiDateTimeToTs(dateStr, timeStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr))
+  const t = /^(\d{2}):(\d{2})$/.exec(String(timeStr))
+  if (!m || !t) return NaN
+  const ts = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(t[1]), Number(t[2]), 0)
+  return ts - 8 * 60 * 60 * 1000 // UTC 减 8h = 东八区墙钟对应的绝对时刻
 }
 
 /**
@@ -117,4 +159,16 @@ function buildBookingBars(bookings, slotWidth = 52, minutesPerSlot = 30, startHo
   })
 }
 
-module.exports = { generateTimeSlots, formatDate, formatTime, formatTimeDisplay, isExpired, isOverlap, buildTimeSlotStatus, buildBookingBars }
+module.exports = {
+  generateTimeSlots,
+  formatDate,
+  formatTime,
+  formatTimeDisplay,
+  shanghaiTodayStr,
+  shanghaiDateStr,
+  shanghaiDateTimeToTs,
+  isExpired,
+  isOverlap,
+  buildTimeSlotStatus,
+  buildBookingBars
+}

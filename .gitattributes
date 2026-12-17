@@ -1,0 +1,19 @@
+# 统一行尾与文件规范（与 .editorconfig 保持一致）
+# 全部文件使用 LF，避免 Windows core.autocrlf 与 CI（Linux）间的行尾噪音
+
+* text=auto eol=lf
+
+# 二进制文件不参与行尾转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
+
+# 生成产物（若后续提交了打包文件，按需补充）
+*.map binary

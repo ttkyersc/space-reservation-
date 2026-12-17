@@ -1,0 +1,9 @@
+<!-- plumBlossom.wxml — 梅花飘落（低 CPU 装饰动画） -->
+<view class="plum-container" wx:if="{{playing}}">
+  <view
+    wx:for="{{petals}}"
+    wx:key="id"
+    class="plum-petal"
+    style="left:{{item.left}}; width:{{item.size}}; height:{{item.size}}; --o:{{item.opacity}}; animation-duration:{{item.duration}}; animation-delay:{{item.delay}}; --rot:{{item.rotate}};"
+  ></view>
+</view>

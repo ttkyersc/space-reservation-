@@ -18,7 +18,9 @@
   padding: 10px var(--spacing-lg);
   box-shadow: var(--shadow-sm);
 }
-.filter-picker.empty .filter-label { color: var(--color-text-placeholder); }
+.filter-picker.empty .filter-label {
+  color: var(--color-text-placeholder);
+}
 .filter-label {
   font-size: var(--font-size-base);
   color: var(--color-text-primary);
@@ -36,7 +38,9 @@
   border: none;
   line-height: 1.4;
 }
-.filter-clear::after { border: none; }
+.filter-clear::after {
+  border: none;
+}
 
 /* ===== 状态筛选 tabs ===== */
 .status-filter-tabs {
@@ -69,8 +73,7 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   animation: fadeInUp 0.3s ease forwards;
-  opacity: 0;
-}
+  }
 
 .booking-content {
   flex: 1;
@@ -130,7 +133,9 @@
   transition: opacity var(--transition-fast);
 }
 
-.action-btn:active { opacity: 0.8; }
+.action-btn:active {
+  opacity: 0.8;
+}
 
 .action-btn.cancel {
   background: transparent;
@@ -138,7 +143,31 @@
   border: 1px solid var(--color-danger);
 }
 
-.tag-active { background: var(--color-primary-light); color: var(--color-primary); padding: 2px 8px; border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
-.tag-completed { background: var(--color-success-light); color: var(--color-success); padding: 2px 8px; border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
-.tag-cancelled { background: var(--color-border-light); color: var(--color-text-tertiary); padding: 2px 8px; border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
-.tag-noshow { background: var(--color-danger-light); color: var(--color-danger); padding: 2px 8px; border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
+.tag-active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+}
+.tag-completed {
+  background: var(--color-success-light);
+  color: var(--color-success);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+}
+.tag-cancelled {
+  background: var(--color-border-light);
+  color: var(--color-text-tertiary);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+}
+.tag-noshow {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+}

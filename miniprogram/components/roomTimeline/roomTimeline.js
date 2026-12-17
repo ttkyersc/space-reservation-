@@ -1,8 +1,6 @@
 // roomTimeline.js — 会议室时间轴组件 v5.1
 // 横向甘特图布局 + 持续条渲染（精确到分钟，不依赖30分钟槽位）
-// 修复：移除重复的 buildBookingBars 逻辑，统一使用 time.js 中的共享函数
-
-const { buildBookingBars } = require('../../utils/time')
+// 修复：移除重复的 buildBookingBars 逻辑，统一使用 time.js 中的共享函数（父组件预计算后传入）
 
 Component({
   properties: {
@@ -16,7 +14,9 @@ Component({
     capacity: { type: Number, value: 0 },
     activeCount: { type: Number, value: -1 },
     // 修复：是否为今天，用于判断过去时间槽是否可点击
-    isToday: { type: Boolean, value: false }
+    isToday: { type: Boolean, value: false },
+    // 页面是否可见（index onShow/onHide 传入）：隐藏时暂停实时线轮询，省后台 CPU
+    active: { type: Boolean, value: true }
   },
 
   data: {
@@ -29,7 +29,7 @@ Component({
   },
 
   observers: {
-    'timeSlots': function(slots) {
+    timeSlots: function (slots) {
       if (!slots || !slots.length) {
         this.setData({ _displaySlots: [], bookingCount: 0 })
         this.updateDisplayCount()
@@ -41,12 +41,11 @@ Component({
         _isHour: s.time.endsWith(':00')
       }))
       this.setData({
-        totalCount: slots.length,
         _displaySlots: enriched
       })
       this.calcCurrentTimePosition()
     },
-    'bookings': function(bookings) {
+    bookings: function (bookings) {
       if (!bookings || !bookings.length) {
         this.setData({ _bookingBars: [], bookingCount: 0 })
         this.updateDisplayCount()
@@ -57,8 +56,13 @@ Component({
       this.setData({ _bookingBars: bookings, bookingCount: bookings.length })
       this.updateDisplayCount()
     },
-    'activeCount': function() {
+    activeCount: function () {
       this.updateDisplayCount()
+    },
+    // 页面可见性：隐藏时暂停实时线轮询（省后台 CPU）
+    active(v) {
+      if (v) this._startTimer()
+      else this._stopTimer()
     }
   },
 
@@ -66,24 +70,33 @@ Component({
     attached() {
       this.calcCurrentTimePosition()
       this.updateDisplayCount()
-      // 优化：每分钟检查一次，但仅在当前时间线跨越槽位边界时才更新 DOM
-      this._lastSlotIndex = -1
-      this._timeTimer = setInterval(() => {
-        const now = new Date()
-        const currentMinutes = now.getHours() * 60 + now.getMinutes()
-        const slotIndex = Math.floor(currentMinutes / 30)
-        if (slotIndex !== this._lastSlotIndex) {
-          this._lastSlotIndex = slotIndex
-          this.calcCurrentTimePosition()
-        }
-      }, 60000)
+      if (this.data.active) this._startTimer()
     },
     detached() {
-      if (this._timeTimer) clearInterval(this._timeTimer)
+      this._stopTimer()
     }
   },
 
   methods: {
+    /** 启动实时时间线轮询（每分钟精确重算一次；calc 内部已按像素变化过滤 setData，无变化零开销） */
+    _startTimer() {
+      if (this._timeTimer) return
+      this.calcCurrentTimePosition()
+      this._timeTimer = setInterval(() => {
+        // ⭐ 修复：去掉 30 分钟槽位边界判断，每分钟精确跟随当前时间
+        // （calcCurrentTimePosition 内 pixels 未变化时不 setData，性能无影响）
+        this.calcCurrentTimePosition()
+      }, 60000)
+    },
+
+    /** 停止实时时间线轮询（页面隐藏/组件卸载时调用） */
+    _stopTimer() {
+      if (this._timeTimer) {
+        clearInterval(this._timeTimer)
+        this._timeTimer = null
+      }
+    },
+
     /** 更新显示用的计数：优先使用父组件传入的 activeCount，否则用内部 bookingCount */
     updateDisplayCount() {
       const { activeCount, bookingCount } = this.data
@@ -120,12 +133,15 @@ Component({
 
     scrollToCurrentTime(pixels) {
       const query = this.createSelectorQuery()
-      query.select('.gantt-scroll').boundingClientRect(rect => {
-        if (!rect) return
-        const visibleWidth = rect.width
-        const targetScrollLeft = Math.max(0, pixels - visibleWidth * 0.2)
-        this.setData({ _scrollLeft: targetScrollLeft })
-      }).exec()
+      query
+        .select('.gantt-scroll')
+        .boundingClientRect(rect => {
+          if (!rect) return
+          const visibleWidth = rect.width
+          const targetScrollLeft = Math.max(0, pixels - visibleWidth * 0.2)
+          this.setData({ _scrollLeft: targetScrollLeft })
+        })
+        .exec()
     },
 
     /** 点击空闲格子 → 预约 */
@@ -156,8 +172,8 @@ Component({
       })
     },
 
-    onGanttScroll(e) {
-      // 预留
+    onGanttScroll() {
+      // 预留：时间轴横向滚动事件（当前无需处理）
     }
   }
 })

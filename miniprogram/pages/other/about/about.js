@@ -1,5 +1,9 @@
+// about.js — 关于页面
+// 版本号统一从 utils/version.js 读取（与 package.json 手动同步，发布新版本时一起改）
+const { VERSION } = require('../../../utils/version')
+
 Page({
-  data: { _theme: 'light', version: 'v3.0.0' },
+  data: { _theme: 'light', version: VERSION },
   onLoad() {
     const app = getApp()
     this.setData({ _theme: app.globalData.theme || 'light' })

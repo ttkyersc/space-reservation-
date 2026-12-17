@@ -11,42 +11,9 @@ const cloud = require('wx-server-sdk')
 cloud.init()
 const db = cloud.database()
 const _ = db.command
+const { withRetry, safeError, getBusinessConfig } = require('./_shared')
 
-/**
- * 事务重试包装器：自动重试冲突事务，最多重试 3 次
- */
-async function withRetry(txnFn) {
-  const MAX_RETRIES = 3
-  let lastError = null
-  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-    const t = await db.startTransaction()
-    try {
-      const out = await txnFn(t)
-      if (out && out.commit === false) {
-        await t.rollback().catch(() => {})
-        return out.result !== undefined ? out.result : out
-      }
-      await t.commit()
-      return out && out.commit === true ? out.result : out
-    } catch (err) {
-      await t.rollback().catch(() => {})
-      lastError = err
-      const isConflict = err.message && (
-        err.message.toLowerCase().includes('conflict') ||
-        err.message.toLowerCase().includes('transaction') ||
-        err.message.toLowerCase().includes('lock') ||
-        err.message.toLowerCase().includes('retry') ||
-        String(err.code || '').toLowerCase().includes('conflict') ||
-        String(err.name).toLowerCase().includes('transaction')
-      )
-      if (isConflict && attempt < MAX_RETRIES - 1) continue
-      throw err
-    }
-  }
-  throw lastError
-}
-
-exports.main = async (event) => {
+exports.main = async event => {
   if (event._warmup) return { success: true, _warmup: true }
   const wxContext = cloud.getWXContext()
   const { action } = event
@@ -54,6 +21,9 @@ exports.main = async (event) => {
     switch (action) {
       case 'getOpenid':
         return { openid: wxContext.OPENID, unionid: wxContext.UNIONID || '' }
+      case 'login':
+        // 聚合登录：一次调用同时返回 openid 与用户数据，减少启动时串行云函数调用
+        return handleLogin(wxContext)
       case 'getUserByOpenid':
         return handleGetUserByOpenid(event, wxContext)
       case 'createUser':
@@ -61,13 +31,13 @@ exports.main = async (event) => {
       case 'updateUser':
         return handleUpdateUser(event, wxContext)
       case 'handleInviteReward':
-        return handleInviteReward(event, wxContext)
+        return handleInviteReward(event)
       case 'checkAndMarkNoShow':
         return handleCheckAndMarkNoShow(event, wxContext)
       case 'bindPhone':
         return handleBindPhone(event, wxContext)
       case 'decryptPhone':
-        return handleDecryptPhone(event, wxContext)
+        return handleDecryptPhone(event)
       case 'getPointsLog':
         return handleGetPointsLog(event, wxContext)
       case 'exportMyData':
@@ -78,9 +48,20 @@ exports.main = async (event) => {
         return { success: false, error: 'UNKNOWN_ACTION', message: '未知操作' }
     }
   } catch (err) {
-    return { success: false, error: 'SYSTEM_ERROR', message: err.message }
+    return safeError(err, '[userService]')
   }
 }
+/**
+ * 聚合登录：依据调用者身份返回 openid 与用户数据（不存在则为 null）
+ * 替代启动时的 getOpenid + getUserByOpenid 两次串行调用，降低弱网下的登录等待
+ */
+async function handleLogin(wxContext) {
+  const openid = wxContext.OPENID
+  if (!openid) return { success: false, error: 'AUTH', message: '无法获取用户身份' }
+  const res = await db.collection('users').where({ openid }).get()
+  return { success: true, openid, user: res.data[0] || null }
+}
+
 async function handleGetUserByOpenid(event, wxContext) {
   // 仅允许查询本人
   if (event.openid !== wxContext.OPENID) {
@@ -93,18 +74,47 @@ async function handleCreateUser(event, wxContext) {
   // 修复安全漏洞：强制使用 wxContext.OPENID，禁止客户端伪造 openid
   const openid = wxContext.OPENID
   const { nickName, avatar, phone, inviterOpenid } = event
+  const bizCfg = await getBusinessConfig(db)
+  const invitePoints = (bizCfg.points && bizCfg.points.invite) || 1
   const exist = await db.collection('users').where({ openid }).get()
   if (exist.data.length > 0) return { success: false, error: 'DUPLICATE', message: '用户已存在' }
 
   // 修复：创建用户 + 邀请奖励放入同一事务，杜绝并发下重复发放邀请积分
   // 修复：使用 withRetry 包装事务，高并发冲突时自动重试
-  const txnResult = await withRetry(async (t) => {
-    const result = await t.collection('users').add({ data: { _openid: wxContext.OPENID, openid, nickName, avatar: avatar || '', phone: phone || '', points: 0, role: 'user', status: 'active', frozenUntil: null, invitedBy: inviterOpenid || '', inviteRewarded: !!inviterOpenid, createTime: db.serverDate() } })
+  const txnResult = await withRetry(db, async t => {
+    const result = await t.collection('users').add({
+      data: {
+        _openid: wxContext.OPENID,
+        openid,
+        nickName,
+        avatar: avatar || '',
+        phone: phone || '',
+        points: 0,
+        role: 'user',
+        status: 'active',
+        frozenUntil: null,
+        invitedBy: inviterOpenid || '',
+        inviteRewarded: !!inviterOpenid,
+        createTime: db.serverDate()
+      }
+    })
     if (inviterOpenid) {
       const inv = await t.collection('users').where({ openid: inviterOpenid }).get()
       if (inv.data.length > 0) {
-        await t.collection('users').doc(inv.data[0]._id).update({ data: { points: _.inc(1) } })
-        await t.collection('points_log').add({ data: { _openid: inviterOpenid, userId: inv.data[0]._id, type: 'invite', points: 1, desc: '邀请好友注册', createTime: db.serverDate() } })
+        await t
+          .collection('users')
+          .doc(inv.data[0]._id)
+          .update({ data: { points: _.inc(invitePoints) } })
+        await t.collection('points_log').add({
+          data: {
+            _openid: inviterOpenid,
+            userId: inv.data[0]._id,
+            type: 'invite',
+            points: invitePoints,
+            desc: '邀请好友注册',
+            createTime: db.serverDate()
+          }
+        })
       }
     }
     return { commit: true, result: { success: true, data: { _id: result._id } } }
@@ -123,7 +133,10 @@ async function handleUpdateUser(event, wxContext) {
 
   // 仅允许本人或管理员修改
   const isSelf = target.data._openid === wxContext.OPENID
-  const admin = await db.collection('users').where({ _openid: wxContext.OPENID, role: 'admin' }).get()
+  const admin = await db
+    .collection('users')
+    .where({ _openid: wxContext.OPENID, role: 'admin' })
+    .get()
   if (!isSelf && admin.data.length === 0) {
     return { success: false, error: 'AUTH', message: '无权修改该用户' }
   }
@@ -131,7 +144,7 @@ async function handleUpdateUser(event, wxContext) {
   // 普通用户仅允许更新白名单字段，禁止修改 points/role/status/phone 等敏感字段
   // phone 已从白名单移除，手机号只能通过 bindPhone/decryptPhone 流程绑定
   const ALLOWED_SELF_FIELDS = ['nickName', 'avatar', 'avatarUrl']
-  let updateData = {}
+  const updateData = {}
   if (isSelf && admin.data.length === 0) {
     for (const key of Object.keys(data)) {
       if (!ALLOWED_SELF_FIELDS.includes(key)) {
@@ -160,13 +173,15 @@ async function handleUpdateUser(event, wxContext) {
  * 处理邀请奖励
  * 被邀请用户首次使用时，给邀请者加分
  */
-async function handleInviteReward(event, wxContext) {
+async function handleInviteReward(event) {
   const { userId, inviterOpenid } = event
   if (!inviterOpenid) return { success: false, error: 'PARAM', message: '缺少邀请人信息' }
   if (!userId) return { success: false, error: 'PARAM', message: '缺少用户ID' }
+  const bizCfg = await getBusinessConfig(db)
+  const invitePoints = (bizCfg.points && bizCfg.points.invite) || 1
 
   // 修复并发重复发放：使用 withRetry 保护事务原子性
-  const txnResult = await withRetry(async (t) => {
+  const txnResult = await withRetry(db, async t => {
     // 防重复：若该用户已在注册时发放过邀请奖励，则跳过
     const user = await t.collection('users').doc(userId).get()
     if (user.data && user.data.inviteRewarded) {
@@ -174,12 +189,31 @@ async function handleInviteReward(event, wxContext) {
     }
 
     const inv = await t.collection('users').where({ openid: inviterOpenid }).get()
-    if (inv.data.length === 0) return { commit: false, result: { success: false, error: 'NOT_FOUND', message: '邀请人不存在' } }
+    if (inv.data.length === 0)
+      return {
+        commit: false,
+        result: { success: false, error: 'NOT_FOUND', message: '邀请人不存在' }
+      }
     const inviter = inv.data[0]
     // 标记已发放，防止重复
-    await t.collection('users').doc(userId).update({ data: { inviteRewarded: true } })
-    await t.collection('users').doc(inviter._id).update({ data: { points: _.inc(1) } })
-    await t.collection('points_log').add({ data: { _openid: inviterOpenid, userId: inviter._id, type: 'invite', points: 1, desc: '邀请好友注册', createTime: db.serverDate() } })
+    await t
+      .collection('users')
+      .doc(userId)
+      .update({ data: { inviteRewarded: true } })
+    await t
+      .collection('users')
+      .doc(inviter._id)
+      .update({ data: { points: _.inc(invitePoints) } })
+    await t.collection('points_log').add({
+      data: {
+        _openid: inviterOpenid,
+        userId: inviter._id,
+        type: 'invite',
+        points: invitePoints,
+        desc: '邀请好友注册',
+        createTime: db.serverDate()
+      }
+    })
     return { commit: true, result: { success: true, message: '奖励已发放' } }
   })
   return txnResult
@@ -193,7 +227,7 @@ async function handleInviteReward(event, wxContext) {
  * 优先使用 code 方案（推荐），失败时回退到 encryptedData/iv 方案
  * 参考：https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/getPhoneNumber.html
  */
-async function handleDecryptPhone(event, wxContext) {
+async function handleDecryptPhone(event) {
   const { code, encryptedData, iv } = event
 
   // 方案一：code 方案（推荐，基础库 2.21.2+）
@@ -250,7 +284,10 @@ async function handleBindPhone(event, wxContext) {
   }
   const userId = currentUser.data[0]._id
   // 检查手机号是否已被其他用户绑定
-  const exist = await db.collection('users').where({ phone, _id: _.neq(userId) }).get()
+  const exist = await db
+    .collection('users')
+    .where({ phone, _id: _.neq(userId) })
+    .get()
   if (exist.data.length > 0) {
     return { success: false, error: 'PHONE_EXISTS', message: '该手机号已被其他账号绑定' }
   }
@@ -266,10 +303,9 @@ async function handleExportMyData(event, wxContext) {
   if (!currentUser.data.length) return { success: false, error: 'AUTH', message: '用户未找到' }
   const userId = currentUser.data[0]._id
 
-  const [user, bookings, orders, pointsLogs, registrations, feedbacks] = await Promise.all([
+  const [user, bookings, pointsLogs, registrations, feedbacks] = await Promise.all([
     db.collection('users').doc(userId).get(),
     db.collection('bookings').where({ userId }).get(),
-    db.collection('orders').where({ userId }).get(),
     db.collection('points_log').where({ userId }).orderBy('createTime', 'desc').limit(500).get(),
     db.collection('registrations').where({ userId }).get(),
     db.collection('feedbacks').where({ userId: userId }).get()
@@ -281,7 +317,6 @@ async function handleExportMyData(event, wxContext) {
       exportTime: new Date().toISOString(),
       user: user.data || null,
       bookings: bookings.data || [],
-      orders: orders.data || [],
       pointsLogs: pointsLogs.data || [],
       registrations: registrations.data || [],
       feedbacks: feedbacks.data || []
@@ -298,50 +333,55 @@ async function handleDeleteMyAccount(event, wxContext) {
   const userId = currentUser.data[0]._id
   const userDoc = currentUser.data[0]
 
-  // 检查是否有未完成订单
-  const pendingOrders = await db.collection('orders').where({ userId, status: 'pending' }).count()
-  if (pendingOrders.total > 0) {
-    return { success: false, error: 'HAS_PENDING_ORDERS', message: '您有未取餐的订单，请先取餐或取消后再注销' }
-  }
-
   // 检查是否有未完成的预约
   const activeBookings = await db.collection('bookings').where({ userId, status: 'active' }).count()
   if (activeBookings.total > 0) {
-    return { success: false, error: 'HAS_ACTIVE_BOOKINGS', message: '您有未完成的预约，请先取消后再注销' }
+    return {
+      success: false,
+      error: 'HAS_ACTIVE_BOOKINGS',
+      message: '您有未完成的预约，请先取消后再注销'
+    }
   }
 
   // 修复：使用 withRetry 包装事务，高并发冲突时自动重试
-  const txnResult = await withRetry(async (t) => {
+  const txnResult = await withRetry(db, async t => {
     // 匿名化用户记录
-    await t.collection('users').doc(userId).update({
-      data: {
-        nickName: '已注销用户',
-        avatar: '',
-        phone: '',
-        openid: 'DELETED_' + userDoc.openid.substring(0, 8),
-        status: 'deleted',
-        points: 0
-      }
-    })
-    // 匿名化订单中的用户名
-    const userOrders = await t.collection('orders').where({ userId }).get()
-    for (const order of userOrders.data) {
-      await t.collection('orders').doc(order._id).update({ data: { userName: '已注销用户' } })
-    }
+    await t
+      .collection('users')
+      .doc(userId)
+      .update({
+        data: {
+          nickName: '已注销用户',
+          avatar: '',
+          phone: '',
+          openid: `DELETED_${userDoc.openid.substring(0, 8)}`,
+          status: 'deleted',
+          points: 0
+        }
+      })
     // 匿名化预约中的用户名
     const userBookings = await t.collection('bookings').where({ userId }).get()
     for (const booking of userBookings.data) {
-      await t.collection('bookings').doc(booking._id).update({ data: { userName: '已注销用户' } })
+      await t
+        .collection('bookings')
+        .doc(booking._id)
+        .update({ data: { userName: '已注销用户' } })
     }
     // 匿名化评论中的昵称
     const userComments = await t.collection('comments').where({ userId }).get()
     for (const comment of userComments.data) {
-      await t.collection('comments').doc(comment._id).update({ data: { nickName: '已注销用户', content: '该评论已被删除' } })
+      await t
+        .collection('comments')
+        .doc(comment._id)
+        .update({ data: { nickName: '已注销用户', content: '该评论已被删除' } })
     }
     // 匿名化反馈记录
     const userFeedbacks = await t.collection('feedbacks').where({ userId }).get()
     for (const fb of userFeedbacks.data) {
-      await t.collection('feedbacks').doc(fb._id).update({ data: { content: '该用户已注销', contact: '' } })
+      await t
+        .collection('feedbacks')
+        .doc(fb._id)
+        .update({ data: { content: '该用户已注销', contact: '' } })
     }
     return { commit: true, result: { success: true, message: '账户已注销' } }
   })
@@ -359,7 +399,8 @@ async function handleGetPointsLog(event, wxContext) {
     return { success: false, error: 'AUTH', message: '用户未找到' }
   }
   const userId = currentUser.data[0]._id
-  const res = await db.collection('points_log')
+  const res = await db
+    .collection('points_log')
     .where({ userId })
     .orderBy('createTime', 'desc')
     .limit(200)
@@ -374,43 +415,53 @@ async function handleCheckAndMarkNoShow(event, wxContext) {
     return { success: false, error: 'AUTH', message: '用户未找到' }
   }
   const userId = currentUser.data[0]._id
+  const bizCfg = await getBusinessConfig(db)
+  const noShowPoints = (bizCfg.points && bizCfg.points.noShow) || -5
 
   const now = new Date()
-  const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   // 签到窗口为开始时间后 30 分钟，超时即视为爽约
   const cutoff = new Date(now.getTime() - 30 * 60 * 1000)
-  const cutoffTime = `${String(cutoff.getHours()).padStart(2,'0')}:${String(cutoff.getMinutes()).padStart(2,'0')}`
+  const cutoffTime = `${String(cutoff.getHours()).padStart(2, '0')}:${String(cutoff.getMinutes()).padStart(2, '0')}`
 
   // 用 DB 查询匹配过期预约（date < today，或 date=今天且 startTime+30min<=now）
-  const expired = await db.collection('bookings').where(_.and([
-    { userId, status: 'active' },
-    _.or([
-      { date: _.lt(today) },
-      { date: today, startTime: _.lte(cutoffTime) }
-    ])
-  ])).get()
+  const expired = await db
+    .collection('bookings')
+    .where(
+      _.and([
+        { userId, status: 'active' },
+        _.or([{ date: _.lt(today) }, { date: today, startTime: _.lte(cutoffTime) }])
+      ])
+    )
+    .get()
 
   let markedCount = 0
   for (const b of expired.data || []) {
     // 修复：使用 withRetry 事务防止与前端的定时器并发重复扣分
     try {
-      const txnResult = await withRetry(async (t) => {
+      const txnResult = await withRetry(db, async t => {
         const current = await t.collection('bookings').doc(b._id).get()
         if (!current.data || current.data.status !== 'active') {
           return { commit: false, result: 'skip' }
         }
-        await t.collection('bookings').doc(b._id).update({ data: { status: 'noshow' } })
+        await t
+          .collection('bookings')
+          .doc(b._id)
+          .update({ data: { status: 'noshow' } })
         await t.collection('points_log').add({
           data: {
             _openid: wxContext.OPENID,
             userId,
             type: 'noshow',
-            points: -1,
+            points: noShowPoints,
             desc: '预约未签到',
             createTime: db.serverDate()
           }
         })
-        await t.collection('users').doc(userId).update({ data: { points: _.inc(-1) } })
+        await t
+          .collection('users')
+          .doc(userId)
+          .update({ data: { points: _.inc(noShowPoints) } })
         return { commit: true, result: 'ok' }
       })
       if (txnResult === 'ok') markedCount++

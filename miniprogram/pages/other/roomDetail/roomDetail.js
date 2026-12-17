@@ -49,7 +49,9 @@ Page({
         frontColor: navbar.frontColor,
         backgroundColor: navbar.backgroundColor
       })
-    } catch (e) { /* 旧版本不支持 */ }
+    } catch (e) {
+      /* 旧版本不支持 */
+    }
   },
 
   onShow() {

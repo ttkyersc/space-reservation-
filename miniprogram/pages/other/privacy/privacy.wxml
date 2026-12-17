@@ -7,6 +7,6 @@
     <view class="policy-section"><text class="policy-section-title">三、信息存储</text><text class="policy-text">您的信息存储在微信云开发数据库中，我们采取合理的安全措施保护您的个人信息安全。您可以在个人中心查看和修改您的信息。</text></view>
     <view class="policy-section"><text class="policy-section-title">四、信息共享</text><text class="policy-text">我们不会向第三方共享您的个人信息，除非法律法规要求或获得您的明确同意。</text></view>
     <view class="policy-section"><text class="policy-section-title">五、您的权利</text><text class="policy-text">您有权查看、修改、删除您的个人信息，您也可以通过「设置」页面联系我们进行账户注销。</text></view>
-    <view class="policy-footer"><text class="policy-footer-text">青年社区 · 隐私保护承诺</text></view>
+    <view class="policy-footer"><text class="policy-footer-text">梅林青年共创空间 · 隐私保护承诺</text></view>
   </view>
 </view>

@@ -1,7 +1,7 @@
 // booking.js — 预约表单 v3.2
 // 修复：时间精确到分钟，取消30分钟步长限制
-const { showToast } = require('../../../utils/util')
-const { formatDate, formatTime } = require('../../../utils/time')
+const { showToast, enableShareMenu } = require('../../../utils/util')
+const { formatDate, formatTime, shanghaiDateStr } = require('../../../utils/time')
 const api = require('../../../utils/api')
 
 /**
@@ -18,24 +18,53 @@ function getOffsetTime(minutes) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 }
 
+/**
+ * 时间字符串加分钟（HH:mm），结果不超过 23:00
+ * @param {string} timeStr - 'HH:mm'
+ * @param {number} minutes - 增加分钟数
+ * @returns {string} 'HH:mm'
+ */
+function addMinutesToTime(timeStr, minutes) {
+  const [h, m] = timeStr.split(':').map(Number)
+  const total = h * 60 + m + minutes
+  if (total >= 23 * 60) return '23:00'
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+
 Page({
   data: {
     _theme: 'light',
     _showError: false,
     _errorMsg: '',
-    rooms: [], selectedRoom: '', selectedRoomId: '',
-    date: '', availableDates: [],
-    startTime: '', endTime: '',
-    purpose: '', submitting: false,
+    rooms: [],
+    selectedRoom: '',
+    selectedRoomId: '',
+    date: '',
+    availableDates: [],
+    startTime: '',
+    endTime: '',
+    purpose: '',
+    submitting: false,
     // 可用日期范围提示
     dateRangeHint: '',
-    // 快捷时长配置（分钟）
+    // 时长阶梯（按积分计算，与 config.js rules.bookingTier* 公式一致）
+    maxDuration: 480, // 当前可预约最大时长（分钟）
+    maxHours: 8,
+    points: 0,
+    isAdmin: false,
+    nextPointsNeeded: 0, // 距下一档还需积分（封顶后为 0）
+    nextMaxHours: 8,
+    // 快捷时长配置（分钟），onLoad 中按 maxDuration 动态过滤
     quickDurations: [
       { label: '30分钟', value: 30 },
       { label: '1小时', value: 60 },
       { label: '1.5小时', value: 90 },
       { label: '2小时', value: 120 }
     ],
+    // 当前选中的快捷时长（分钟，0 表示未选）
+    selectedQuick: 0,
+    // 等级进度条（到下一档的完成度 0-100，入场时从 0 过渡到目标，scaleX 合成器动画）
+    tierProgress: 0,
     // 用途快捷标签
     purposeTags: ['组会', '团队活动', '部门会议', '培训学习', '项目研讨'],
     selectedPurposeTag: ''
@@ -55,26 +84,28 @@ Page({
       clearTimeout(this._navTimer)
       this._navTimer = null
     }
+    if (this._tierTimer) {
+      clearTimeout(this._tierTimer)
+      this._tierTimer = null
+    }
   },
 
   onLoad(options) {
+    enableShareMenu() // 右上角菜单显示「转发给朋友」+「分享到朋友圈」
     const app = getApp()
     this.setData({ _theme: app.globalData.theme || 'light' })
 
-    // 生成可用日期（今天和未来6天，共7天）
+    // 生成可用日期（今天 + 未来 2 天，共 3 天；东八区与服务端一致；禁止预约过去时间）
     const dates = []
-    const today = new Date()
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(today)
-      d.setDate(d.getDate() + i)
-      dates.push(formatDate(d))
+    for (let i = 0; i < 3; i++) {
+      dates.push(shanghaiDateStr(i))
     }
     const dateRangeHint = `${dates[0]} ~ ${dates[dates.length - 1]}`
-    this.setData({ availableDates: dates, date: dates[0] || formatDate(today), dateRangeHint })
+    this.setData({ availableDates: dates, date: dates[0] || shanghaiDateStr(0), dateRangeHint })
 
-    // 计算默认时间：开始 = 当前+15分钟，结束 = 开始+1小时
+    // 计算默认时间：开始 = 当前+15分钟，结束 = 开始+默认时长（1 小时）
     let defaultStart = getOffsetTime(15)
-    let defaultEnd = getOffsetTime(75) // 15+60
+    let defaultEnd = getOffsetTime(15 + 60)
 
     // 修复：若开始时间接近 23:00 导致结束时间被钳制到与开始相同，调整结束时间
     if (defaultStart >= defaultEnd) {
@@ -86,10 +117,40 @@ Page({
       }
     }
 
+    // ⭐ 时长阶梯：按当前积分计算可预约上限（公式与 bookingService.getMaxDurationByPoints 一致）
+    const user = app.globalData.userInfo
+    const points = (user && user.points) || 0
+    const isAdmin = (user && user.role === 'admin') || false
+    const maxDuration = isAdmin ? 480 : Math.min(240, 120 + Math.floor(points / 40) * 30)
+    // 下一档所需积分与解锁时长（封顶后无需展示）
+    const nextPointsNeeded =
+      isAdmin || maxDuration >= 240 ? 0 : (Math.floor(points / 40) + 1) * 40 - points
+    const nextMaxDuration = isAdmin ? 480 : Math.min(240, maxDuration + 30)
+    // 等级进度（距下一档完成度；封顶/管理员为 100）
+    const tierProgressTarget =
+      isAdmin || maxDuration >= 240 ? 100 : Math.min(100, Math.round(((points % 40) / 40) * 100))
+    // 快捷时长按上限过滤：30~240 分钟中 <= maxDuration 的项
+    const quickDurations = [30, 60, 90, 120, 150, 180, 210, 240]
+      .filter(d => d <= maxDuration)
+      .map(value => ({ label: value >= 60 ? `${value / 60}小时` : `${value}分钟`, value }))
+
     this.setData({
       startTime: defaultStart,
-      endTime: defaultEnd
+      endTime: defaultEnd,
+      maxDuration,
+      maxHours: maxDuration / 60,
+      points,
+      isAdmin,
+      nextPointsNeeded,
+      nextMaxHours: nextMaxDuration / 60,
+      quickDurations
     })
+    // ⭐ 等级进度条入场动画：先 0，延时过渡到目标（transition: transform 合成器，低 CPU）
+    if (this._tierTimer) clearTimeout(this._tierTimer)
+    this._tierTimer = setTimeout(() => {
+      this.setData({ tierProgress: tierProgressTarget })
+      this._tierTimer = null
+    }, 150)
 
     // 如果从首页传入了时间，覆盖默认值（直接使用，不取整）
     if (options.time) {
@@ -142,24 +203,33 @@ Page({
   },
 
   onStartTimeChange(e) {
-    let val = this.clampTime(e.detail.value)
-    // 如果结束时间 <= 开始时间，自动延长结束时间
+    const val = this.clampTime(e.detail.value)
+    // 手动改时间后清除快捷时长选中态
+    if (this.data.selectedQuick) this.setData({ selectedQuick: 0 })
+    // 如果结束时间 <= 开始时间，自动延长结束时间（受阶梯上限约束）
     let end = this.data.endTime
     if (end <= val) {
-      const [h, m] = val.split(':').map(Number)
-      const endD = new Date()
-      endD.setHours(h, m + 60)
-      end = `${String(endD.getHours()).padStart(2, '0')}:${String(endD.getMinutes()).padStart(2, '0')}`
-      if (end > '23:00') end = '23:00'
+      // 默认延长 1 小时，但不超过 开始时间+最大可预约时长
+      const maxEnd = addMinutesToTime(val, this.data.maxDuration)
+      end = addMinutesToTime(val, 60)
+      if (end > maxEnd) end = maxEnd
     }
     this.setData({ startTime: val, endTime: end })
   },
 
   onEndTimeChange(e) {
-    let val = this.clampTime(e.detail.value)
+    const val = this.clampTime(e.detail.value)
+    // 手动改时间后清除快捷时长选中态
+    if (this.data.selectedQuick) this.setData({ selectedQuick: 0 })
     // 结束时间不能小于等于开始时间
     if (val <= this.data.startTime) {
       showToast('结束时间必须晚于开始时间')
+      return
+    }
+    // ⭐ 阶梯上限：结束时间不能超过 开始时间 + 最大可预约时长
+    const maxEnd = addMinutesToTime(this.data.startTime, this.data.maxDuration)
+    if (val > maxEnd) {
+      showToast(`当前最多可预约 ${this.data.maxHours} 小时`)
       return
     }
     this.setData({ endTime: val })
@@ -168,15 +238,9 @@ Page({
   // 快捷时长按钮
   onQuickDuration(e) {
     const minutes = e.currentTarget.dataset.minutes
-    const [h, m] = this.data.startTime.split(':').map(Number)
-    const endD = new Date()
-    endD.setHours(h, m + minutes)
-    let end = `${String(endD.getHours()).padStart(2, '0')}:${String(endD.getMinutes()).padStart(2, '0')}`
-    if (end > '23:00') {
-      showToast('预约时间不能超过 23:00')
-      end = '23:00'
-    }
-    this.setData({ endTime: end })
+    // 受阶梯上限约束（按钮已按上限过滤，这里双保险）
+    const end = addMinutesToTime(this.data.startTime, Math.min(minutes, this.data.maxDuration))
+    this.setData({ endTime: end, selectedQuick: minutes })
   },
 
   onPurposeTagTap(e) {
@@ -188,7 +252,9 @@ Page({
     })
   },
 
-  onPurposeInput(e) { this.setData({ purpose: e.detail.value, selectedPurposeTag: '' }) },
+  onPurposeInput(e) {
+    this.setData({ purpose: e.detail.value, selectedPurposeTag: '' })
+  },
 
   /** 显示内联错误提示（带抖动） */
   showFormError(msg) {
@@ -209,7 +275,9 @@ Page({
   /** 让表单整体抖动 */
   shakeForm() {
     this.setData({ _shaking: true })
-    this._shakingTimer = setTimeout(() => { this.setData({ _shaking: false }) }, 500)
+    this._shakingTimer = setTimeout(() => {
+      this.setData({ _shaking: false })
+    }, 500)
   },
 
   async onSubmit() {
@@ -217,11 +285,31 @@ Page({
     this.hideFormError()
 
     // 基础校验（增强：trim + 逐字段提示 + 抖动）
-    if (!selectedRoom) { this.showFormError('请选择会议室'); this.shakeForm(); return }
-    if (!date) { this.showFormError('请选择日期'); this.shakeForm(); return }
-    if (!startTime) { this.showFormError('请选择开始时间'); this.shakeForm(); return }
-    if (!endTime) { this.showFormError('请选择结束时间'); this.shakeForm(); return }
-    if (!purpose || !purpose.trim()) { this.showFormError('请填写用途说明'); this.shakeForm(); return }
+    if (!selectedRoom) {
+      this.showFormError('请选择会议室')
+      this.shakeForm()
+      return
+    }
+    if (!date) {
+      this.showFormError('请选择日期')
+      this.shakeForm()
+      return
+    }
+    if (!startTime) {
+      this.showFormError('请选择开始时间')
+      this.shakeForm()
+      return
+    }
+    if (!endTime) {
+      this.showFormError('请选择结束时间')
+      this.shakeForm()
+      return
+    }
+    if (!purpose || !purpose.trim()) {
+      this.showFormError('请填写用途说明')
+      this.shakeForm()
+      return
+    }
 
     if (startTime >= endTime) {
       this.showFormError('结束时间必须晚于开始时间')
@@ -230,6 +318,15 @@ Page({
     }
     if (startTime < '07:00' || endTime > '23:00') {
       this.showFormError('预约时间必须在 07:00-23:00 之间')
+      this.shakeForm()
+      return
+    }
+    // ⭐ 阶梯时长校验：不能超过当前积分等级上限（服务端也会权威校验）
+    const [sh, sm] = startTime.split(':').map(Number)
+    const [eh, em] = endTime.split(':').map(Number)
+    const duration = eh * 60 + em - (sh * 60 + sm)
+    if (duration > this.data.maxDuration) {
+      this.showFormError(`当前积分等级最多可预约 ${this.data.maxHours} 小时`)
       this.shakeForm()
       return
     }
@@ -254,7 +351,10 @@ Page({
     this.setData({ submitting: true })
     const res = await api.createBooking({
       roomId: this.data.selectedRoomId,
-      date, startTime, endTime, purpose: purpose.trim(),
+      date,
+      startTime,
+      endTime,
+      purpose: purpose.trim(),
       userName: app.globalData.userInfo?.nickName || '用户'
     })
     this.setData({ submitting: false })
@@ -278,6 +378,11 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '青年社区 - 预约会议室', path: 'pages/index/index' }
+    return { title: '梅林青年共创空间 - 预约会议室', path: 'pages/index/index' }
+  },
+
+  /** 分享到朋友圈（仅 Android + 正式版可见） */
+  onShareTimeline() {
+    return { title: '梅林青年共创空间 - 预约会议室' }
   }
 })

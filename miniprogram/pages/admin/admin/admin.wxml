@@ -34,20 +34,6 @@
   <view class="admin-menu-section">
     <text class="menu-section-title">功能管理</text>
     <view class="admin-menu">
-      <view class="admin-menu-item card-press" data-page="adminOrders" bindtap="goTo">
-        <view class="menu-item-left">
-          <view class="menu-icon menu-icon-brown">☕</view>
-          <text>订单管理</text>
-        </view>
-        <text class="menu-arrow menu-arrow-hint">›</text>
-      </view>
-      <view class="admin-menu-item card-press" data-page="adminProducts" bindtap="goTo">
-        <view class="menu-item-left">
-          <view class="menu-icon menu-icon-green">🛒</view>
-          <text>商品管理</text>
-        </view>
-        <text class="menu-arrow menu-arrow-hint">›</text>
-      </view>
       <view class="admin-menu-item card-press" data-page="adminBookings" bindtap="goTo">
         <view class="menu-item-left">
           <view class="menu-icon menu-icon-blue">📅</view>

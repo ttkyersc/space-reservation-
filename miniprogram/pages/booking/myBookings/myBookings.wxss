@@ -52,8 +52,9 @@
   padding: var(--spacing-lg);
   box-shadow: var(--shadow-md);
   animation: fadeInUp 0.35s ease forwards;
-  opacity: 0;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .booking-item:active {
@@ -140,10 +141,22 @@
   font-weight: var(--font-weight-medium);
 }
 
-.tag-active { background: var(--color-primary-light); color: var(--color-primary); }
-.tag-completed { background: var(--color-success-light); color: var(--color-success); }
-.tag-cancelled { background: var(--color-border-light); color: var(--color-text-tertiary); }
-.tag-noshow { background: var(--color-danger-light); color: var(--color-danger); }
+.tag-active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+.tag-completed {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+.tag-cancelled {
+  background: var(--color-border-light);
+  color: var(--color-text-tertiary);
+}
+.tag-noshow {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
 
 .booking-cancel-btn {
   font-size: var(--font-size-xs);
@@ -191,7 +204,32 @@
   border-color: var(--color-primary-light);
 }
 
-.theme-dark .tag-active { background: var(--color-primary-light); }
-.theme-dark .tag-completed { background: var(--color-success-light); }
-.theme-dark .tag-cancelled { background: var(--color-surface-secondary); }
-.theme-dark .tag-noshow { background: var(--color-danger-light); }
+.theme-dark .tag-active {
+  background: var(--color-primary-light);
+}
+.theme-dark .tag-completed {
+  background: var(--color-success-light);
+}
+.theme-dark .tag-cancelled {
+  background: var(--color-surface-secondary);
+}
+.theme-dark .tag-noshow {
+  background: var(--color-danger-light);
+}
+
+/* ===== 签到积分飘字 ===== */
+.float-points {
+  position: fixed;
+  top: 35%;
+  left: 50%;
+  background: var(--color-success);
+  color: var(--color-text-inverse);
+  padding: 6px 16px;
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-md);
+  z-index: 999;
+  pointer-events: none;
+  animation: floatUp 0.9s ease-out forwards;
+}

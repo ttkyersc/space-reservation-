@@ -23,7 +23,9 @@
 .empty-icon {
   font-size: 64px;
   opacity: 0.85;
-  animation: iconBreathe 3s ease-in-out infinite, gentleFloat 4s ease-in-out infinite;
+  animation:
+    iconBreathe 3s ease-in-out infinite,
+    gentleFloat 4s ease-in-out infinite;
   position: relative;
   z-index: 1;
 }
@@ -84,7 +86,10 @@
   padding: 10px 28px;
   font-size: var(--font-size-base);
   border: none;
-  transition: opacity var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .empty-action:active {

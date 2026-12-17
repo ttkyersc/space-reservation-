@@ -115,7 +115,9 @@
   border-left: 3px solid var(--color-danger);
   opacity: 0;
   transform: translateY(-8px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
 }
 
 .form-error.show {

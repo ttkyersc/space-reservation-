@@ -23,12 +23,6 @@
       <text class="char-count">{{charCount}}/500</text>
     </view>
     
-    <!-- 联系方式 -->
-    <view class="form-group">
-      <text class="form-label">联系方式（可选）</text>
-      <input class="form-input" placeholder="手机号或微信号，方便我们联系你" bindinput="onContactInput" />
-    </view>
-    
     <!-- 提交按钮 -->
     <button class="btn-primary ripple submit-btn" bindtap="onSubmit">提交反馈</button>
   </view>

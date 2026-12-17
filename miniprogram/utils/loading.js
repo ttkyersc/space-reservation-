@@ -1,27 +1,6 @@
 // loading.js — 全局加载管理 v4.0
 // 新增：支持上下文感知的空状态文案（context 参数）
 
-// 缓存最近一次页面实例，避免重复调用 getCurrentPages()（页面切换时自动失效）
-let _cachedPage = null
-let _cachedPageStackLen = -1
-
-function getPage() {
-  const pages = getCurrentPages()
-  const len = pages.length
-  if (len === 0) {
-    _cachedPage = null
-    _cachedPageStackLen = -1
-    return null
-  }
-  const top = pages[len - 1]
-  // 页面栈长度或顶部页面变化时才刷新缓存
-  if (_cachedPage !== top || _cachedPageStackLen !== len) {
-    _cachedPage = top
-    _cachedPageStackLen = len
-  }
-  return _cachedPage
-}
-
 function showPageLoading(page, type = 'list') {
   if (!page) return
   page.setData({ _loading: true, _loadingType: type, _error: false, _empty: false })

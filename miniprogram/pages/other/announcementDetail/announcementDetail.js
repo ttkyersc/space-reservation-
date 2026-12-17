@@ -1,15 +1,20 @@
 const { withLoading } = require('../../../utils/loading')
+const { enableShareMenu } = require('../../../utils/util')
 const { formatTimeDisplay } = require('../../../utils/time')
 const api = require('../../../utils/api')
 
 Page({
   data: {
-    _loading: false, _loadingType: 'detail',
-    _theme: 'light', _error: false, _errorMessage: '',
+    _loading: false,
+    _loadingType: 'detail',
+    _theme: 'light',
+    _error: false,
+    _errorMessage: '',
     announcement: null
   },
 
   onLoad(options) {
+    enableShareMenu() // 右上角菜单显示「转发给朋友」+「分享到朋友圈」
     const app = getApp()
     this.setData({ _theme: app.globalData.theme || 'light' })
     if (options.id) {
@@ -48,6 +53,20 @@ Page({
 
   onShareAppMessage() {
     const a = this.data.announcement
-    return { title: a ? a.title : '青年社区公告', path: `pages/other/announcementDetail/announcementDetail?id=${a?._id}`, imageUrl: '/images/logo.png' }
+    return {
+      title: a ? a.title : '梅林青年共创空间公告',
+      path: `pages/other/announcementDetail/announcementDetail?id=${a?._id}`,
+      imageUrl: '/images/logo.png'
+    }
+  },
+
+  /** 分享到朋友圈（仅 Android + 正式版可见；query 只支持 key=value） */
+  onShareTimeline() {
+    const a = this.data.announcement
+    const share = {
+      title: a ? a.title : '梅林青年共创空间公告'
+    }
+    if (a && a._id) share.query = `id=${a._id}`
+    return share
   }
 })

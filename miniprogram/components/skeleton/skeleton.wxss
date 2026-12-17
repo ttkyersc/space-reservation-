@@ -111,9 +111,10 @@
 
 /* 暗黑模式下骨架屏高光更柔和 */
 .theme-dark .skeleton-active::before {
-  background: linear-gradient(90deg,
+  background: linear-gradient(
+    90deg,
     transparent 0%,
-    rgba(255,255,255,0.08) 50%,
+    rgba(255, 255, 255, 0.08) 50%,
     transparent 100%
   );
 }

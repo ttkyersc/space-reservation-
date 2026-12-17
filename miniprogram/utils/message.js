@@ -1,6 +1,5 @@
 // message.js — 微信订阅消息推送
-const { CONFIG, getTemplateId } = require("./config")
-
+const { CONFIG } = require('./config')
 
 // 模板ID已迁移到 config.js 的 CONFIG.templates
 const TEMPLATES = {
@@ -8,8 +7,7 @@ const TEMPLATES = {
   EVENT_REMINDER: CONFIG.templates.EVENT_REMINDER,
   BOOKING_CANCEL: CONFIG.templates.BOOKING_CANCEL,
   PENALTY_NOTICE: CONFIG.templates.PENALTY_NOTICE,
-  ANNOUNCEMENT: CONFIG.templates.ANNOUNCEMENT,
-  ORDER_NEW: CONFIG.templates.ORDER_NEW
+  ANNOUNCEMENT: CONFIG.templates.ANNOUNCEMENT
 }
 
 // 占位模板 ID 检测（未配置真实模板时跳过，避免请求失败/空弹窗）
@@ -30,7 +28,10 @@ async function requestSubscribe(tmplId) {
 
 async function sendMessage(params) {
   try {
-    await wx.cloud.callFunction({ name: 'adminService', data: { action: 'sendMessage', ...params } })
+    await wx.cloud.callFunction({
+      name: 'adminService',
+      data: { action: 'sendMessage', ...params }
+    })
   } catch (err) {
     console.error('Send message failed:', err)
   }

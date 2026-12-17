@@ -8,7 +8,7 @@ const cloud = require('wx-server-sdk')
 cloud.init()
 const db = cloud.database()
 
-exports.main = async (event) => {
+exports.main = async event => {
   if (event._warmup) return { success: true }
   const wxContext = cloud.getWXContext()
 

@@ -1,5 +1,8 @@
+<wxs src="../../../utils/anim.wxs" module="anim" />
 <!-- 我的预约 v3.0 — 美化版 -->
 <view class="page-container theme-{{_theme}} page-enter-list">
+  <!-- 签到积分飘字（一次性动画） -->
+  <text wx:if="{{_floatShow}}" class="float-points">+5 积分</text>
   <skeleton wx:if="{{_loading}}" type="list" />
   <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
   <view wx:else>
@@ -27,7 +30,7 @@
       <view
         class="booking-item fade-in-up card-press"
         wx:for="{{bookings}}" wx:key="_id"
-        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+        style="animation-delay: {{anim.delay(index)}}s"
       >
         <view class="booking-left">
           <view class="booking-date-badge">
@@ -41,7 +44,7 @@
           <text class="booking-room">{{item._roomName}}</text>
         </view>
         <view class="booking-right">
-          <text class="booking-status-tag tag-{{item.status}}">{{statusText(item.status)}}</text>
+          <text class="booking-status-tag tag-{{item.status}}">{{item._statusText}}</text>
           <view class="booking-actions" wx:if="{{item.status === 'active'}}">
             <button class="booking-checkin-btn" data-id="{{item._id}}" bindtap="onCheckIn">签到</button>
             <button class="booking-cancel-btn" data-id="{{item._id}}" bindtap="onCancel">取消</button>

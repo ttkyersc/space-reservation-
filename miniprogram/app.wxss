@@ -26,7 +26,9 @@ page {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   /* 暗黑模式平滑过渡 */
-  transition: background-color 0.4s ease, color 0.4s ease;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
 }
 
 /* 小程序默认样式重置 */
@@ -44,12 +46,19 @@ button::after {
   border: none;
 }
 
+/* 全局按压反馈（transform 合成器动画，零持续 CPU） */
+button:active {
+  transform: scale(0.96);
+}
+
 /* 输入框 */
-input, textarea {
+input,
+textarea {
   font-family: var(--font-family);
   color: var(--color-text-primary);
 }
-input::placeholder, textarea::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--color-text-placeholder);
 }
 
@@ -58,11 +67,20 @@ input::placeholder, textarea::placeholder {
    ============================================ */
 
 /* 所有元素平滑过渡暗黑模式 */
-view, text, image, button, input, textarea, scroll-view, cover-view, cover-image {
-  transition: background-color 0.35s ease,
-              color 0.35s ease,
-              border-color 0.35s ease,
-              box-shadow 0.35s ease;
+view,
+text,
+image,
+button,
+input,
+textarea,
+scroll-view,
+cover-view,
+cover-image {
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 /* 不需要过渡背景的元素 */
@@ -95,7 +113,7 @@ view, text, image, button, input, textarea, scroll-view, cover-view, cover-image
   border-radius: var(--radius-round);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   transform: translateY(-120%);
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   pointer-events: auto;
@@ -108,22 +126,22 @@ view, text, image, button, input, textarea, scroll-view, cover-view, cover-image
 
 .toast.toast-success {
   background: var(--color-success);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .toast.toast-error {
   background: var(--color-danger);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .toast.toast-warning {
   background: var(--color-warning);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .toast.toast-info {
   background: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .toast-icon {
@@ -141,14 +159,18 @@ view, text, image, button, input, textarea, scroll-view, cover-view, cover-image
   bottom: 0;
   left: 0;
   height: 3px;
-  background: rgba(255,255,255,0.5);
+  background: rgba(255, 255, 255, 0.5);
   border-radius: 0 0 999px 999px;
   animation: toastProgress 2.5s linear forwards;
 }
 
 @keyframes toastProgress {
-  from { width: 100%; }
-  to { width: 0%; }
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
 }
 
 /* ============================================
@@ -177,8 +199,8 @@ view, text, image, button, input, textarea, scroll-view, cover-view, cover-image
   width: 24px;
   height: 24px;
   border-radius: var(--radius-full);
-  background: #FFFFFF;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 

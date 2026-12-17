@@ -1,14 +1,10 @@
 // cache.js — 本地缓存策略
-const { CONFIG } = require("./config")
+const { CONFIG } = require('./config')
 
 const PREFIX = CONFIG.cache.prefix
 
 // 保护 key：clearAllCache 时不删除这些（主题偏好、引导标记等）
-const PROTECTED_KEYS = [
-  PREFIX + 'themePreference',
-  PREFIX + 'themeApplied',
-  PREFIX + 'guideShown'
-]
+const PROTECTED_KEYS = [`${PREFIX}themePreference`, `${PREFIX}themeApplied`, `${PREFIX}guideShown`]
 
 function getCache(key, options = {}) {
   const cfg = { maxAge: CONFIG.cache.ttl[key], ...options }
@@ -22,7 +18,9 @@ function getCache(key, options = {}) {
       return null
     }
     return entry.data
-  } catch { return null }
+  } catch {
+    return null
+  }
 }
 
 function setCache(key, data, options = {}) {
@@ -30,11 +28,17 @@ function setCache(key, data, options = {}) {
   if (cfg.maxAge === 0) return
   try {
     wx.setStorageSync(PREFIX + key, { data, time: Date.now() })
-  } catch (e) { /* Cache write failed */ }
+  } catch (e) {
+    /* Cache write failed */
+  }
 }
 
 function clearCache(key) {
-  try { wx.removeStorageSync(PREFIX + key) } catch (e) {}
+  try {
+    wx.removeStorageSync(PREFIX + key)
+  } catch (e) {
+    /* ignore */
+  }
 }
 
 function clearAllCache() {
@@ -46,7 +50,9 @@ function clearAllCache() {
         wx.removeStorageSync(k)
       }
     })
-  } catch (e) {}
+  } catch (e) {
+    /* ignore */
+  }
   // 修复：同步清空内存缓存，避免 localStorage 清空后内存缓存仍返回陈旧数据
   try {
     const app = getApp()
@@ -56,12 +62,19 @@ function clearAllCache() {
         // 子键缓存保留对象结构，单值缓存置 null
         const isSubkey = c && c.data && typeof c.data === 'object' && !Array.isArray(c.data)
         if (c) {
-          if (isSubkey) { c.data = {}; c.time = {} }
-          else { c.data = null; c.time = 0 }
+          if (isSubkey) {
+            c.data = {}
+            c.time = {}
+          } else {
+            c.data = null
+            c.time = 0
+          }
         }
       }
     }
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    /* ignore */
+  }
 }
 
 module.exports = { getCache, setCache, clearCache, clearAllCache }

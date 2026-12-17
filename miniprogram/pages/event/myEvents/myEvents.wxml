@@ -1,0 +1,36 @@
+<wxs src="../../../utils/anim.wxs" module="anim" />
+<view class="page-container theme-{{_theme}} page-enter-list">
+  <skeleton wx:if="{{_loading}}" type="list" />
+  <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
+  <view wx:else>
+    <view
+      class="my-event-item fade-in-up card-press"
+      wx:for="{{events}}" wx:key="_id"
+      style="animation-delay: {{anim.delay(index)}}s"
+      data-id="{{item._id}}" bindtap="goToDetail"
+    >
+      <view class="event-row">
+        <text class="event-title">{{item.title}}</text>
+        <text class="review-tag {{item._reviewClass}}">{{item._reviewText}}</text>
+      </view>
+      <text class="event-meta">📅 {{item.startTime}} ~ {{item.endTime}}</text>
+      <view class="event-bottom">
+        <text class="event-meta">👥 {{item.registrations}}/{{item.quota}}人 · {{item.category}}</text>
+        <text class="event-time">{{item._createTimeText}}</text>
+      </view>
+    </view>
+
+    <view class="load-more {{_loadingMore ? 'loading' : ''}}" wx:if="{{hasMore && events.length > 0}}">
+      <view class="load-more-spinner" wx:if="{{_loadingMore}}"></view>
+      <text class="load-more-text">{{_loadingMore ? '加载中...' : '上拉加载更多'}}</text>
+    </view>
+    <view class="load-more" wx:if="{{!hasMore && events.length > 0}}">
+      <text class="load-more-text">— 已显示全部记录 —</text>
+    </view>
+
+    <!-- 发布新活动悬浮按钮 -->
+    <view class="publish-fab" bindtap="goToPublish">＋ 发布活动</view>
+
+    <empty-state wx:if="{{_empty}}" type="{{_emptyType}}" text="{{_emptyText}}" context="event" />
+  </view>
+</view>

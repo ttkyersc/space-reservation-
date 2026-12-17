@@ -1,14 +1,22 @@
 const { withLoading, showEmpty } = require('../../../utils/loading')
-const { showToast, showModal } = require('../../../utils/util')
+const { showToast, showModal, enableShareMenu } = require('../../../utils/util')
 const { formatTimeDisplay } = require('../../../utils/time')
 const api = require('../../../utils/api')
 
 Page({
   data: {
-    _loading: false, _loadingType: 'detail', _empty: false,
-    _theme: 'light', _error: false, _errorMessage: '',
-    event: null, isRegistered: false, registrations: [],
-    comments: [], commentText: '', isAdmin: false
+    _loading: false,
+    _loadingType: 'detail',
+    _empty: false,
+    _theme: 'light',
+    _error: false,
+    _errorMessage: '',
+    event: null,
+    isRegistered: false,
+    registrations: [],
+    comments: [],
+    commentText: '',
+    isAdmin: false
   },
 
   /** 页面卸载时清理所有定时器，防止内存泄漏 */
@@ -24,6 +32,7 @@ Page({
   },
 
   onLoad(options) {
+    enableShareMenu() // 右上角菜单显示「转发给朋友」+「分享到朋友圈」
     const app = getApp()
     this.setData({
       _theme: app.globalData.theme || 'light',
@@ -54,13 +63,43 @@ Page({
       // 修复：isRegistered 不再直接比较脱敏后的 userId，改用云函数返回的 isCurrentUser
       let isRegistered = (registrations || []).some(r => r.isCurrentUser)
       // 兜底：若云函数未返回 isCurrentUser 字段（旧版本），回退到 userId 比较
-      if (!isRegistered && registrations && registrations.length && registrations.some(r => r.isCurrentUser === undefined)) {
-        isRegistered = registrations.some(r => r.userId === app.globalData.userInfo?._id && !r._userIdMasked)
+      if (
+        !isRegistered &&
+        registrations &&
+        registrations.length &&
+        registrations.some(r => r.isCurrentUser === undefined)
+      ) {
+        isRegistered = registrations.some(
+          r => r.userId === app.globalData.userInfo?._id && !r._userIdMasked
+        )
       }
       // ⭐ 预计算百分比（WXML 不支持 .toFixed()）
-      const _progressPercent = event ? Math.round(((event.registrations || 0) / (event.quota || 1)) * 100) : 0
+      const _progressPercent = event
+        ? Math.round(((event.registrations || 0) / (event.quota || 1)) * 100)
+        : 0
+      // ⭐ 活动是否已结束（东八区），用于禁用报名按钮
+      const _ended = event
+        ? (() => {
+            if (!event.endTime) return false
+            const endTs = new Date(`${String(event.endTime).replace(' ', 'T')}+08:00`).getTime()
+            return !isNaN(endTs) && endTs <= Date.now()
+          })()
+        : false
+      // ⭐ 审核状态（pending 审核中 / rejected 未通过 / 其他视为已通过）
+      const rs = event ? event.reviewStatus : ''
+      const _reviewPending = rs === 'pending'
+      const _reviewRejected = rs === 'rejected'
       // 初始设0，延时触发弹性动画填充到目标值
-      this.setData({ event, registrations, comments: fmtComments, isRegistered, _progressPercent: 0 })
+      this.setData({
+        event,
+        registrations,
+        comments: fmtComments,
+        isRegistered,
+        _ended,
+        _reviewPending,
+        _reviewRejected,
+        _progressPercent: 0
+      })
       this._progressTimer = setTimeout(() => {
         this.setData({ _progressPercent })
       }, 200)
@@ -70,13 +109,21 @@ Page({
 
   async onRegister() {
     const app = getApp()
-    if (!app.globalData.userInfo) { showToast('请先登录'); return }
+    if (!app.globalData.userInfo) {
+      showToast('请先登录')
+      return
+    }
     const res = await api.registerEvent(this.data.eventId, app.globalData.userInfo._id)
     if (res.success) {
       showToast('报名成功', 'success')
       const { requestSubscribe, TEMPLATES } = require('../../../utils/message')
       requestSubscribe(TEMPLATES.EVENT_REMINDER)
       this.loadData()
+    } else {
+      // ⚠️ 修复：catchError 不抛异常，必须检查 res.success，失败时展示具体原因
+      // detail 为云函数返回的原始 message（如“名额已满/已报名/活动已结束”）
+      const detail = res.error && res.error.detail
+      showToast(detail || '报名失败，请稍后再试')
     }
   },
 
@@ -96,7 +143,10 @@ Page({
 
   async onSendComment() {
     const content = this.data.commentText.trim()
-    if (!content) { showToast('请输入评论内容'); return }
+    if (!content) {
+      showToast('请输入评论内容')
+      return
+    }
     const app = getApp()
     // 修复：字段名使用 nickName（与云函数一致），移除 avatar（云函数不处理）
     const res = await api.addComment({
@@ -115,7 +165,7 @@ Page({
         eventId: this.data.eventId,
         userId: app.globalData.userInfo._id,
         nickName,
-        userName: nickName,  // 修复：同时设置 userName 供 WXML 使用
+        userName: nickName, // 修复：同时设置 userName 供 WXML 使用
         content,
         _createTime: formatTimeDisplay(new Date()),
         _avatarText: nickName[0] || '?'
@@ -137,9 +187,19 @@ Page({
   onShareAppMessage() {
     const event = this.data.event
     return {
-      title: event ? `【活动】${event.title}` : '青年社区活动',
+      title: event ? `【活动】${event.title}` : '梅林青年共创空间活动',
       path: `pages/event/eventDetail/eventDetail?id=${this.data.eventId}`,
       imageUrl: '/images/logo.png'
     }
+  },
+
+  /** 分享到朋友圈（仅 Android + 正式版可见；query 只支持 key=value） */
+  onShareTimeline() {
+    const event = this.data.event
+    const share = {
+      title: event ? `【活动】${event.title}` : '梅林青年共创空间活动'
+    }
+    if (this.data.eventId) share.query = `id=${this.data.eventId}`
+    return share
   }
 })

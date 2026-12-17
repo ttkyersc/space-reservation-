@@ -1,0 +1,80 @@
+/* myEvents.wxss — 我的发布 */
+.my-event-item {
+  background: var(--color-surface);
+  margin: var(--spacing-sm) var(--spacing-lg);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  animation: fadeInUp 0.3s ease forwards;
+  }
+
+.event-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--spacing-sm);
+}
+
+.event-title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  flex: 1;
+  min-width: 0;
+}
+
+.review-tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-round);
+  flex-shrink: 0;
+}
+.tag-pending {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+}
+.tag-approved {
+  background: var(--color-success-light);
+  color: var(--color-success-dark);
+}
+.tag-rejected {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+.event-meta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.event-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--spacing-xs);
+}
+
+.event-time {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+/* 发布新活动悬浮按钮（transform 合成器动画） */
+.publish-fab {
+  position: fixed;
+  right: var(--spacing-lg);
+  bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  padding: 12px 22px;
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-primary);
+  animation: fadeInUp 0.3s ease forwards;
+}
+.publish-fab:active {
+  transform: scale(0.95);
+}

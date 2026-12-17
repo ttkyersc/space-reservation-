@@ -19,7 +19,7 @@ let _pageHooked = false
  * @param {boolean} options.logToStorage - 是否存储到本地（默认 false）
  */
 function enable(options = {}) {
-  if (_enabled) return  // 修复：防止重复启用
+  if (_enabled) return // 修复：防止重复启用
   _enabled = true
   const { logToConsole = true, logToStorage = false } = options
 
@@ -27,13 +27,15 @@ function enable(options = {}) {
   wx.onMemoryWarning(function () {
     const msg = `[Perf] 内存警告！当前内存使用过高`
     console.warn(msg)
-    logToStorage && _saveLog({ type: 'memory_warning', msg, time: Date.now() })
+    if (logToStorage) _saveLog({ type: 'memory_warning', msg, time: Date.now() })
   })
 
   // 监听网络变化
   wx.onNetworkStatusChange(function (res) {
     if (logToConsole) {
-      console.log(`[Perf] 网络状态变化: isConnected=${res.isConnected}, networkType=${res.networkType}`)
+      console.log(
+        `[Perf] 网络状态变化: isConnected=${res.isConnected}, networkType=${res.networkType}`
+      )
     }
   })
 
@@ -41,7 +43,9 @@ function enable(options = {}) {
   const launchInfo = wx.getLaunchOptionsSync()
   if (logToConsole) {
     console.log(`[Perf] 小程序启动场景: ${launchInfo.scene}`)
-    console.log(`[Perf] 基础库版本: ${wx.getAppBaseInfo ? wx.getAppBaseInfo().SDKVersion : 'unknown'}`)
+    console.log(
+      `[Perf] 基础库版本: ${wx.getAppBaseInfo ? wx.getAppBaseInfo().SDKVersion : 'unknown'}`
+    )
   }
 
   // 劫持 Page 构造函数，自动记录页面加载耗时
@@ -81,7 +85,9 @@ function _getMemoryInfo() {
         limit: info.memory.limitedSize || 0
       }
     }
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    /* ignore */
+  }
   return null
 }
 
@@ -93,6 +99,8 @@ function _hookPageLifecycle() {
   if (_pageHooked) return
   _pageHooked = true
   const originalPage = Page
+  // 性能监控需要劫持全局 Page 构造器以记录页面加载耗时（小程序运行时允许），此处有意修改全局
+  // eslint-disable-next-line no-global-assign
   Page = function (config) {
     const originalOnLoad = config.onLoad
     const originalOnShow = config.onShow
@@ -102,7 +110,9 @@ function _hookPageLifecycle() {
         const pages = getCurrentPages()
         const page = pages[pages.length - 1]
         return page ? page.route || 'unknown' : 'unknown'
-      } catch { return 'unknown' }
+      } catch {
+        return 'unknown'
+      }
     }
 
     config.onLoad = function (options) {
@@ -135,7 +145,9 @@ function _saveLog(log) {
       logs = logs.slice(-MAX_LOG_ENTRIES)
     }
     wx.setStorageSync(PERF_KEY, logs)
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    /* ignore */
+  }
 }
 
 /**
@@ -144,14 +156,20 @@ function _saveLog(log) {
 function getPerfLogs() {
   try {
     return wx.getStorageSync(PERF_KEY) || []
-  } catch { return [] }
+  } catch {
+    return []
+  }
 }
 
 /**
  * 清除性能日志
  */
 function clearPerfLogs() {
-  try { wx.removeStorageSync(PERF_KEY) } catch (e) {}
+  try {
+    wx.removeStorageSync(PERF_KEY)
+  } catch (e) {
+    /* ignore */
+  }
 }
 
 module.exports = {

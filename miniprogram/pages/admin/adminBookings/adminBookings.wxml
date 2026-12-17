@@ -1,3 +1,4 @@
+<wxs src="../../../utils/anim.wxs" module="anim" />
 <!-- 预约管理 v3.1 — 增加房间名显示 + 日期筛选 + 加载更多 -->
 <view class="page-container theme-{{_theme}} page-enter-admin">
   <skeleton wx:if="{{_loading}}" type="list" />
@@ -26,7 +27,7 @@
     <view
       class="admin-booking-item fade-in-up card-press"
       wx:for="{{bookings}}" wx:key="_id"
-      style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      style="animation-delay: {{anim.delay(index)}}s"
     >
       <view class="booking-content">
         <view class="booking-top">

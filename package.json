@@ -1,22 +1,63 @@
 {
   "name": "qwpo-miniprogram",
-  "version": "2.2.0",
+  "version": "2.10.9",
   "private": true,
-  "description": "青年社区小程序 — 测试与开发脚本",
+  "description": "梅林青年共创空间小程序 — 会议室预约（积分阶梯）/活动（发布审核+参与奖励）/公告/反馈/后台管理；咖啡模块已拆分至 cafe-module/",
   "scripts": {
     "test": "npm run test:unit",
-    "test:unit": "node tests/unit/time.test.js && node tests/unit/error.test.js && node tests/unit/booking-validation.test.js",
+    "test:unit": "node tests/unit/time.test.js && node tests/unit/error.test.js && node tests/unit/booking-validation.test.js && node tests/unit/shared-logic.test.js && node tests/unit/event-rules.test.js && node tests/unit/announcement-modal.test.js && node tests/unit/announcement-validation.test.js && node tests/unit/checkin-prompt.test.js && node tests/unit/event-filter.test.js",
     "test:booking": "node tests/unit/booking-validation.test.js",
     "test:time": "node tests/unit/time.test.js",
     "test:error": "node tests/unit/error.test.js",
     "lint": "eslint miniprogram cloudfunctions --ext .js",
     "lint:fix": "eslint miniprogram cloudfunctions --ext .js --fix",
     "check": "npm run test:unit && npm run syntax",
-    "syntax": "node scripts/check-syntax.js"
+    "syntax": "node scripts/check-syntax.js",
+    "health": "node scripts/health-check.js",
+    "format": "prettier --write \"miniprogram/**/*.js\" \"cloudfunctions/**/*.js\" \"scripts/**/*.js\" \"tests/**/*.js\" \"*.{js,json,md}\"",
+    "format:check": "prettier --check \"miniprogram/**/*.js\" \"cloudfunctions/**/*.js\" \"scripts/**/*.js\" \"tests/**/*.js\" \"*.{js,json,md}\"",
+    "sync:common": "node scripts/sync-common.js",
+    "check:templates": "node scripts/check-template-sync.js",
+    "predeploy": "node scripts/check-deploy.js",
+    "restore:cafe": "node scripts/restore-cafe.js",
+    "restore:cafe:dry": "node scripts/restore-cafe.js --check",
+    "commitlint": "commitlint --from=HEAD~1"
   },
   "devDependencies": {
     "eslint": "^8.57.0",
-    "pngjs": "^7.0.0"
+    "pngjs": "^7.0.0",
+    "prettier": "^3.3.3",
+    "@commitlint/cli": "^19.5.0",
+    "@commitlint/config-conventional": "^19.5.0"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ],
+    "rules": {
+      "type-enum": [
+        2,
+        "always",
+        [
+          "feat",
+          "fix",
+          "docs",
+          "style",
+          "refactor",
+          "test",
+          "chore"
+        ]
+      ],
+      "type-case": [
+        2,
+        "always",
+        "lower-case"
+      ],
+      "subject-empty": [
+        2,
+        "never"
+      ]
+    }
   },
   "dependencies": {}
 }

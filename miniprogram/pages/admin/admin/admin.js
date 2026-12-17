@@ -2,7 +2,11 @@
 const api = require('../../../utils/api')
 
 Page({
-  data: { _theme: 'light', _authorized: false, stats: { bookingCount: 0, eventCount: 0, userCount: 0, feedbackCount: 0 } },
+  data: {
+    _theme: 'light',
+    _authorized: false,
+    stats: { bookingCount: 0, eventCount: 0, userCount: 0, feedbackCount: 0 }
+  },
 
   /** 页面卸载时清理所有定时器，防止内存泄漏 */
   onUnload() {

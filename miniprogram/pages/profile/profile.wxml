@@ -3,8 +3,8 @@
   
   <!-- 用户信息卡片 -->
   <view class="profile-header">
-    <!-- 头像：使用 open-type="chooseAvatar" -->
-    <button class="profile-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+    <!-- 头像：点击从相册/相机选择（chooseMedia，非隐私卡口接口；chooseAvatar 待后台补勾后恢复） -->
+    <button class="profile-avatar-btn" bindtap="onChooseFromAlbum">
       <image src="{{userInfo.avatarUrl || ''}}" wx:if="{{userInfo.avatarUrl}}" class="avatar-img" mode="aspectFill" />
       <view wx:else class="avatar-placeholder">
         <text class="avatar-placeholder-text">{{_avatarText}}</text>
@@ -12,17 +12,18 @@
     </button>
     
     <!-- 引导用户点击头像选择微信头像 -->
-    <button class="wechat-info-btn" bindtap="onGetWechatInfo">点击头像设置微信头像</button>
+    <button class="wechat-info-btn" bindtap="onGetWechatInfo">点击头像选择图片</button>
 
     <!-- 昵称：使用微信原生 type="nickname" 组件，点击自动弹出微信昵称气泡 -->
     <view class="profile-name-wrap">
       <input type="nickname" class="profile-name-input"
              value="{{userInfo.nickName || ''}}"
-             placeholder="点击获取微信昵称"
+             placeholder="点击自动创建用户"
              bindinput="onNicknameInput"
-             bindblur="onNicknameBlur" />
+             bindblur="onNicknameBlur"
+             bindconfirm="onNicknameConfirm" />
     </view>
-    <text class="profile-id" wx:if="{{userInfo}}">ID: {{_shortOpenid}}</text>
+    <text class="profile-id" wx:if="{{_shortOpenid}}">ID: {{_shortOpenid}}</text>
     
     <!-- 积分 -->
     <view class="profile-points-card" bindtap="goToPoints">
@@ -42,6 +43,14 @@
         </view>
         <text class="menu-arrow menu-arrow-hint">›</text>
       </view>
+
+      <view class="menu-item card-press" bindtap="goToMyEvents">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-orange">🎪</view>
+          <text class="menu-item-text">我的发布</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
       
       <view class="menu-item card-press" bindtap="goToPoints">
         <view class="menu-item-left">
@@ -56,25 +65,6 @@
     </view>
 
     <view class="menu-section">
-      <view class="menu-item card-press" bindtap="goToCafeOrders">
-        <view class="menu-item-left">
-          <view class="menu-icon menu-icon-brown">☕</view>
-          <text class="menu-item-text">咖啡订单</text>
-        </view>
-        <text class="menu-arrow menu-arrow-hint">›</text>
-      </view>
-
-      <view class="menu-item card-press" bindtap="goToBindPhone">
-        <view class="menu-item-left">
-          <view class="menu-icon menu-icon-blue">📱</view>
-          <text class="menu-item-text">{{_phoneBound ? '修改手机号' : '绑定手机号'}}</text>
-        </view>
-        <view class="menu-item-right">
-          <text class="menu-value">{{_phoneBound ? '已绑定' : '去绑定'}}</text>
-          <text class="menu-arrow menu-arrow-hint">›</text>
-        </view>
-      </view>
-      
       <view class="menu-item card-press" bindtap="goToAnnouncements">
         <view class="menu-item-left">
           <view class="menu-icon menu-icon-orange">📢</view>
@@ -89,6 +79,14 @@
         <view class="menu-item-left">
           <view class="menu-icon menu-icon-orange">💬</view>
           <text class="menu-item-text">反馈建议</text>
+        </view>
+        <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+
+      <view class="menu-item card-press" bindtap="goToAbout">
+        <view class="menu-item-left">
+          <view class="menu-icon menu-icon-purple">ℹ️</view>
+          <text class="menu-item-text">关于我们</text>
         </view>
         <text class="menu-arrow menu-arrow-hint">›</text>
       </view>
@@ -119,6 +117,34 @@
           <text class="menu-item-text">管理后台</text>
         </view>
         <text class="menu-arrow menu-arrow-hint">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 完善资料引导弹窗（首次建档/从未设置头像昵称时弹出） -->
+  <view class="guide-mask" wx:if="{{_showGuide}}" catchtouchmove="noop">
+    <view class="guide-card">
+      <view class="guide-title">完善资料</view>
+      <view class="guide-subtitle">设置头像和昵称，让伙伴认识你（可跳过）</view>
+
+      <!-- 头像：点击从相册/相机选择（chooseMedia 已声明可直用） -->
+      <view class="guide-avatar-row">
+        <button class="guide-avatar-btn" bindtap="onChooseFromAlbum">
+          <image wx:if="{{userInfo.avatarUrl}}" src="{{userInfo.avatarUrl}}" mode="aspectFill" class="guide-avatar-img" />
+          <view wx:else class="guide-avatar-placeholder">
+            <text>{{_avatarText}}</text>
+          </view>
+        </button>
+      </view>
+
+      <!-- 昵称：官方 nickname 输入框（真机点击自动填充微信昵称） -->
+      <input type="nickname" class="guide-name-input" placeholder="点击获取微信昵称"
+             value="{{userInfo.nickName || ''}}"
+             bindinput="onNicknameInput" bindconfirm="onNicknameConfirm" />
+
+      <view class="guide-actions">
+        <button class="guide-btn guide-btn-skip" bindtap="_closeGuide">跳过</button>
+        <button class="guide-btn guide-btn-done" bindtap="_finishGuide">完成</button>
       </view>
     </view>
   </view>

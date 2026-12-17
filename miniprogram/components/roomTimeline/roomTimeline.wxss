@@ -2,10 +2,10 @@
 /* 使用直接颜色值（组件内无法继承父页面CSS变量） */
 
 .room-timeline {
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 12px;
   margin: 6px 16px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   overflow: hidden;
 }
 
@@ -15,7 +15,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 12px 16px;
-  border-bottom: 1px solid #F0F0F0;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .room-header-left {
@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #E8F0FE;
+  background: #e8f0fe;
   border-radius: 8px;
   flex-shrink: 0;
 }
@@ -61,12 +61,12 @@
 
 .room-booking-summary {
   font-size: 10px;
-  color: #1976D2;
+  color: #1976d2;
   font-weight: 500;
 }
 
 .theme-dark .room-booking-summary {
-  color: #5B9FE8;
+  color: #5b9fe8;
 }
 
 .room-header-right {
@@ -81,18 +81,18 @@
 }
 
 .room-header-right.free {
-  background: #E8F5E9;
-  color: #2E7D32;
+  background: #e8f5e9;
+  color: #2e7d32;
 }
 
 .room-header-right.busy {
-  background: #F8F0E3;
-  color: #8B7A5A;
+  background: #f8f0e3;
+  color: #8b7a5a;
 }
 
 .room-header-right.full {
-  background: #FFEBEE;
-  color: #C62828;
+  background: #ffebee;
+  color: #c62828;
 }
 
 .status-badge-dot {
@@ -103,15 +103,15 @@
 }
 
 .room-header-right.free .status-badge-dot {
-  background: #4CAF50;
+  background: #4caf50;
 }
 
 .room-header-right.busy .status-badge-dot {
-  background: #C4A87C;
+  background: #c4a87c;
 }
 
 .room-header-right.full .status-badge-dot {
-  background: #F44336;
+  background: #f44336;
 }
 
 .status-badge-label {
@@ -129,19 +129,20 @@
 .gantt-body {
   display: flex;
   flex-direction: column;
-  padding: 8px 0;
+  /* 左右内边距统一由 body 提供，保证槽行/时间行/红线/持续条同一起点（内容区左缘 = 7:00） */
+  padding: 8px 8px;
   position: relative;
 }
 
 /* ===== 时间标签行 ===== */
 .gantt-time-row {
   display: flex;
-  padding: 0 8px;
   margin-bottom: 4px;
 }
 
 .gantt-time-cell {
   width: 52px;
+  box-sizing: border-box; /* 与 JS 计算常量 52px/槽 保持一致 */
   flex-shrink: 0;
   text-align: center;
   padding: 2px 0;
@@ -162,12 +163,12 @@
 /* ===== 时段网格行 ===== */
 .gantt-slots-row {
   display: flex;
-  padding: 0 8px;
   position: relative;
 }
 
 .gantt-slot {
   width: 52px;
+  box-sizing: border-box; /* ⭐ 修复：content-box 下 52px+padding 实际占 56px，导致红线/网格错位 */
   flex-shrink: 0;
   padding: 2px;
   cursor: pointer;
@@ -185,20 +186,20 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #F5F8FA;
-  border: 1px solid #E8ECF0;
+  background: #f5f8fa;
+  border: 1px solid #e8ecf0;
   transition: background 0.15s;
 }
 
 .gantt-slot:active .slot-block {
-  background: #E3F2FD;
-  border-color: #90CAF9;
+  background: #e3f2fd;
+  border-color: #90caf9;
 }
 
 .slot-label {
   font-size: 10px;
   font-weight: 400;
-  color: #AAA;
+  color: #aaa;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -213,16 +214,18 @@
   top: 2px;
   height: 40px;
   border-radius: 4px;
-  background: linear-gradient(135deg, #BBDEFB, #E3F2FD);
-  border: 2px solid #1976D2;
-  box-shadow: inset 0 0 0 1px rgba(25,118,210,0.1);
+  background: linear-gradient(135deg, #bbdefb, #e3f2fd);
+  border: 2px solid #1976d2;
+  box-shadow: inset 0 0 0 1px rgba(25, 118, 210, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   z-index: 1;
   cursor: pointer;
-  transition: opacity 0.15s, box-shadow 0.3s;
+  transition:
+    opacity 0.15s,
+    box-shadow 0.3s;
   animation: bookingBarGlow 3s ease-in-out infinite;
 }
 
@@ -233,7 +236,7 @@
 .booking-bar-label {
   font-size: 9px;
   font-weight: 600;
-  color: #0D47A1;
+  color: #0d47a1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -243,15 +246,18 @@
   line-height: 1;
 }
 
-/* ===== 当前时间线（脉冲动效） ===== */
+/* ===== 当前时间线（脉冲动效 + 分钟级平滑跟随） ===== */
 .current-time-line {
   position: absolute;
   top: 0;
   bottom: 0;
+  left: 0;
   width: 2px;
   background: var(--color-danger);
   z-index: 2;
   pointer-events: none;
+  /* ⭐ 分钟级移动用 transform 平滑过渡（合成器动画，低 CPU，不触发布局） */
+  transition: transform 0.9s linear;
   animation: currentTimePulse 2s ease-in-out infinite;
 }
 
@@ -274,7 +280,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 16px;
-  border-top: 1px solid #F0F0F0;
+  border-top: 1px solid #f0f0f0;
 }
 
 .gantt-legend {
@@ -296,13 +302,13 @@
 }
 
 .legend-dot.free {
-  background: #E8F5E9;
-  border: 1px solid #4CAF50;
+  background: #e8f5e9;
+  border: 1px solid #4caf50;
 }
 
 .legend-dot.booked {
-  background: #E3F2FD;
-  border: 1px solid #1976D2;
+  background: #e3f2fd;
+  border: 1px solid #1976d2;
 }
 
 .current-time-marker {
@@ -349,10 +355,10 @@
 }
 
 .theme-dark .booking-bar {
-  box-shadow: inset 0 0 0 1px rgba(91,159,232,0.15);
+  box-shadow: inset 0 0 0 1px rgba(91, 159, 232, 0.15);
   animation: bookingBarGlow 3s ease-in-out infinite;
 }
 
 .theme-dark .booking-bar-label {
-  color: #90CAF9;
+  color: #90caf9;
 }

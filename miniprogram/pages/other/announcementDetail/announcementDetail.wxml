@@ -14,12 +14,12 @@
       <view class="divider-gradient"></view>
       
       <view class="announcement-body">
-        <text>{{announcement.content}}</text>
+        <view class="announcement-content">{{announcement.content}}</view>
       </view>
     </view>
     
     <view class="announcement-footer-bar">
-      <text class="announcement-footer-text">青年社区 · 公告</text>
+      <text class="announcement-footer-text">梅林青年共创空间 · 公告</text>
     </view>
     
   </view>

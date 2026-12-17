@@ -48,7 +48,12 @@ function testCatchError() {
   })
 
   // 异常捕获
-  const fn2 = catchError(async () => { throw new Error('timeout') }, { errorType: 'network', showToast: false })
+  const fn2 = catchError(
+    async () => {
+      throw new Error('timeout')
+    },
+    { errorType: 'network', showToast: false }
+  )
   fn2().then(res => {
     assert(!res.success, '异常时返回 success: false')
     assertEqual(res.error.type, 'network', '异常类型为 network')
@@ -56,14 +61,24 @@ function testCatchError() {
   })
 
   // 数据库错误
-  const fn3 = catchError(async () => { throw new Error('数据库操作失败') }, { errorType: 'database', showToast: false })
+  const fn3 = catchError(
+    async () => {
+      throw new Error('数据库操作失败')
+    },
+    { errorType: 'database', showToast: false }
+  )
   fn3().then(res => {
     assert(!res.success, '数据库异常时返回 success: false')
     assertEqual(res.error.type, 'database', '异常类型为 database')
   })
 
   // 冲突错误
-  const fn4 = catchError(async () => { throw new Error('该时段已被预约') }, { errorType: 'conflict', showToast: false })
+  const fn4 = catchError(
+    async () => {
+      throw new Error('该时段已被预约')
+    },
+    { errorType: 'conflict', showToast: false }
+  )
   fn4().then(res => {
     assert(!res.success, '冲突异常时返回 success: false')
     assertEqual(res.error.type, 'conflict', '异常类型为 conflict')

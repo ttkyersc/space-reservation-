@@ -1,0 +1,9 @@
+{
+  "name": "orderService",
+  "version": "1.0.0",
+  "description": "咖啡订单服务：创建/查询/核销/取消 + 商品管理",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

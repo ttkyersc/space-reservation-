@@ -49,11 +49,15 @@ console.log('\n📋 generateTimeSlots 测试:')
 
 function testGenerateTimeSlots() {
   const slots = generateTimeSlots(7, 10, 30)
-  assertEqual(slots, ['07:00', '07:30', '08:00', '08:30', '09:00', '09:30'], '生成 07:00~10:00 每30分钟时段')
-  
+  assertEqual(
+    slots,
+    ['07:00', '07:30', '08:00', '08:30', '09:00', '09:30'],
+    '生成 07:00~10:00 每30分钟时段'
+  )
+
   const singleSlot = generateTimeSlots(8, 9, 60)
   assertEqual(singleSlot, ['08:00'], '生成 08:00~09:00 每60分钟时段')
-  
+
   const emptySlots = generateTimeSlots(10, 10, 30)
   assertEqual(emptySlots, [], '开始时间等于结束时间时返回空数组')
 }
@@ -66,7 +70,7 @@ console.log('\n📋 formatDate 测试:')
 function testFormatDate() {
   const d = new Date('2026-08-05')
   assertEqual(formatDate(d), '2026-08-05', '格式化 Date 对象')
-  
+
   const str = '2026-08-05'
   assertEqual(formatDate(str), '2026-08-05', '格式化日期字符串')
 }
@@ -92,9 +96,7 @@ console.log('\n📋 buildTimeSlotStatus 测试:')
 
 function testBuildTimeSlotStatus() {
   const timeSlots = ['09:00', '09:30', '10:00', '10:30']
-  const bookings = [
-    { startTime: '09:00', endTime: '10:00', userName: '张三', purpose: '组会' }
-  ]
+  const bookings = [{ startTime: '09:00', endTime: '10:00', userName: '张三', purpose: '组会' }]
   const result = buildTimeSlotStatus(bookings, timeSlots)
   assertEqual(result[0].status, 'booked', '09:00 被预约')
   assertEqual(result[0].userName, '张三', '09:00 预约人: 张三')
@@ -109,9 +111,7 @@ testBuildTimeSlotStatus()
 console.log('\n📋 buildBookingBars 测试:')
 
 function testBuildBookingBars() {
-  const bookings = [
-    { startTime: '09:00', endTime: '10:00', userName: '张三', purpose: '组会' }
-  ]
+  const bookings = [{ startTime: '09:00', endTime: '10:00', userName: '张三', purpose: '组会' }]
   const bars = buildBookingBars(bookings, 52, 30, 7)
   // 09:00 = (9*60 - 7*60) = 120分钟, 120/30*52 = 208px
   // 10:00 - 09:00 = 60分钟, 60/30*52 = 104px
@@ -129,10 +129,10 @@ console.log('\n📋 formatTimeDisplay 测试:')
 function testFormatTimeDisplay() {
   const result = formatTimeDisplay('2026-08-05T10:30:00')
   assert(!result.includes('Invalid') && result.length > 0, '格式化时间字符串不返回 Invalid')
-  
+
   const emptyResult = formatTimeDisplay(null)
   assertEqual(emptyResult, '', 'null 输入返回空字符串')
-  
+
   const emptyResult2 = formatTimeDisplay('')
   assertEqual(emptyResult2, '', '空字符串输入返回空字符串')
 }

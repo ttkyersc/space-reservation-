@@ -7,7 +7,8 @@ const path = require('path')
 const { execFileSync } = require('child_process')
 
 const ROOT = path.resolve(__dirname, '..')
-const DIRS = ['miniprogram', 'cloudfunctions', 'tests', 'scripts']
+// 主项目 + cafe-module（独立打包的咖啡模块同样纳入语法检查）
+const DIRS = ['miniprogram', 'cloudfunctions', 'tests', 'scripts', 'cafe-module']
 
 function walk(dir, ext, out = []) {
   if (!fs.existsSync(dir)) return out
@@ -32,7 +33,12 @@ for (const dir of DIRS) {
     } catch (e) {
       failed++
       console.error(`❌ 语法错误: ${file}`)
-      console.error(String(e.stderr || e.message).split('\n').slice(0, 4).join('\n'))
+      console.error(
+        String(e.stderr || e.message)
+          .split('\n')
+          .slice(0, 4)
+          .join('\n')
+      )
     }
   }
 }

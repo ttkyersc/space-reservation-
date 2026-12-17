@@ -213,10 +213,11 @@
 /* ===== 底部操作栏（flex 固定，始终可见，不受滚动影响） ===== */
 .rd-bottom-bar {
   flex-shrink: 0;
-  padding: var(--spacing-md) var(--spacing-lg) calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
+  padding: var(--spacing-md) var(--spacing-lg)
+    calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
-  box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
   display: flex;
   gap: var(--spacing-md);
   z-index: 1000;

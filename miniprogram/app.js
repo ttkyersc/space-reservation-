@@ -1,5 +1,5 @@
-// app.js — 青年社区小程序入口
-// v2.2 最优解：云函数预热、onShow 策略、直接 DB + 必要云函数混合架构
+// app.js — 梅林青年共创空间小程序入口
+// v2.3 咖啡模块拆分至 cafe-module/；预约时长积分阶梯；签到+5/爽约-5；可预约范围 3 天
 const { initTheme } = require('./utils/theme')
 const { CONFIG, getEnvId } = require('./utils/config')
 
@@ -45,9 +45,9 @@ App({
   },
 
   // 修复：防抖，避免频繁切换 Tab 时重复触发
-  throttledCheckNoShow: (function() {
+  throttledCheckNoShow: (function () {
     let lastCall = 0
-    return function() {
+    return function () {
       const now = Date.now()
       if (now - lastCall > 10000) {
         lastCall = now
@@ -60,13 +60,17 @@ App({
   // 预热云函数：静默调用，消除冷启动延迟
   prewarmCloudFunctions() {
     // 从 CONFIG 读取预热列表，可配置化
-    const warmFns = (CONFIG.prewarm && CONFIG.prewarm.cloudFunctions) 
-      || ['bookingService', 'userService', 'orderService']
+    const warmFns = (CONFIG.prewarm && CONFIG.prewarm.cloudFunctions) || [
+      'bookingService',
+      'userService'
+    ]
     warmFns.forEach(name => {
-      wx.cloud.callFunction({
-        name,
-        data: { _warmup: true }  // 无操作标记，云函数内忽略
-      }).catch(() => {})  // 静默失败，不影响启动
+      wx.cloud
+        .callFunction({
+          name,
+          data: { _warmup: true } // 无操作标记，云函数内忽略
+        })
+        .catch(() => {}) // 静默失败，不影响启动
     })
   },
 
@@ -77,8 +81,7 @@ App({
       rooms: { data: null, time: 0, ttl: mc.rooms || 24 * 60 * 60 * 1000 },
       bookings: { data: {}, time: {}, ttl: mc.bookings || 30000 },
       events: { data: null, time: 0, ttl: mc.events || 10 * 60 * 1000 },
-      announcements: { data: null, time: 0, ttl: mc.announcements || 30 * 60 * 1000 },
-      coffee_products: { data: null, time: 0, ttl: mc.coffee_products || 10 * 60 * 1000 }
+      announcements: { data: null, time: 0, ttl: mc.announcements || 30 * 60 * 1000 }
     }
   },
 
@@ -114,7 +117,10 @@ App({
       if (keys.length > 50) {
         const oldest = keys.slice().sort((a, b) => (c.time[a] || 0) - (c.time[b] || 0))
         const toRemove = oldest.slice(0, Math.floor(keys.length / 2))
-        toRemove.forEach(k => { delete c.data[k]; delete c.time[k] })
+        toRemove.forEach(k => {
+          delete c.data[k]
+          delete c.time[k]
+        })
       }
     } else {
       c.data = data
@@ -186,18 +192,19 @@ App({
     }
     this._isLoggingIn = true
     // 创建一个可外部 await 的 Promise
-    this._loginPromise = new Promise((resolve) => {
+    this._loginPromise = new Promise(resolve => {
       this._resolveLogin = resolve
     })
     try {
-      await wx.login()  // 刷新 session
-      // 调用 userService 获取 openid
-      const openidRes = await wx.cloud.callFunction({
+      await wx.login() // 刷新 session
+      // 聚合登录：一次调用同时获取 openid 与用户数据（替代 getOpenid + getUserByOpenid 两次串行调用）
+      const loginRes = await wx.cloud.callFunction({
         name: 'userService',
-        data: { action: 'getOpenid' }
+        data: { action: 'login' }
       })
-      // 修复：result 可能为 undefined，防止访问 result.openid 抛异常
-      const openid = openidRes?.result?.openid
+      const loginResult = loginRes?.result || {}
+      // 修复：result 可能为 undefined，防止访问 openid 抛异常
+      const openid = loginResult.openid
       if (!openid) {
         console.error('[Login] 获取 openid 失败')
         return
@@ -207,12 +214,8 @@ App({
       // ⭐ 先从缓存读取用户信息（快速启动）
       const cachedUser = this.getCachedUserInfo(openid)
 
-      // 走云函数查询用户（消除前端直连数据库）
-      const userRes = await wx.cloud.callFunction({
-        name: 'userService',
-        data: { action: 'getUserByOpenid', openid }
-      })
-      const userData = userRes.result && userRes.result.success ? userRes.result.data : null
+      // 聚合接口已返回用户数据（不存在则为 null）
+      const userData = loginResult.success && loginResult.user ? loginResult.user : null
 
       if (userData) {
         this.globalData.userInfo = userData
@@ -249,7 +252,9 @@ App({
         data: user,
         time: Date.now()
       })
-    } catch (e) { /* 忽略 */ }
+    } catch (e) {
+      /* 忽略 */
+    }
   },
 
   // ⭐ 从 Storage 读取缓存用户
@@ -265,12 +270,18 @@ App({
       // 确保 openid 匹配
       if (entry.data.openid === openid) return entry.data
       return null
-    } catch { return null }
+    } catch {
+      return null
+    }
   },
 
   // ⭐ 清除缓存
   clearUserInfoCache() {
-    try { wx.removeStorageSync('cached_user') } catch (e) {}
+    try {
+      wx.removeStorageSync('cached_user')
+    } catch (e) {
+      /* ignore */
+    }
   },
 
   // ⭐ 修复：走云函数处理邀请奖励（绕过安全规则限制）
@@ -313,7 +324,9 @@ App({
             wx.showModal({
               title: '更新提示',
               content: '发现新版本，是否立即更新？',
-              success: r => { if (r.confirm) um.applyUpdate() }
+              success: r => {
+                if (r.confirm) um.applyUpdate()
+              }
             })
           })
         }
@@ -341,7 +354,7 @@ App({
   },
 
   // 页面未找到处理
-  onPageNotFound(res) {
+  onPageNotFound() {
     wx.switchTab({
       url: 'pages/index/index',
       fail: () => wx.reLaunch({ url: 'pages/index/index' })
@@ -359,16 +372,20 @@ App({
     try {
       const pages = getCurrentPages()
       const currentPage = pages.length > 0 ? pages[pages.length - 1] : null
-      wx.cloud.callFunction({
-        name: 'errorService',
-        data: {
-          error: String((err && err.message) || err || '').substring(0, 500),
-          stack: String((err && err.stack) || '').substring(0, 2000),
-          page: currentPage ? currentPage.route || '' : '',
-          sdkVersion: wx.getAppBaseInfo ? wx.getAppBaseInfo().SDKVersion || '' : ''
-        }
-      }).catch(() => {})
-    } catch (e) { /* 静默 */ }
+      wx.cloud
+        .callFunction({
+          name: 'errorService',
+          data: {
+            error: String((err && err.message) || err || '').substring(0, 500),
+            stack: String((err && err.stack) || '').substring(0, 2000),
+            page: currentPage ? currentPage.route || '' : '',
+            sdkVersion: wx.getAppBaseInfo ? wx.getAppBaseInfo().SDKVersion || '' : ''
+          }
+        })
+        .catch(() => {})
+    } catch (e) {
+      /* 静默 */
+    }
   },
 
   globalData: {
@@ -378,6 +395,6 @@ App({
     theme: 'light',
     networkType: 'unknown',
     inviterOpenid: null,
-    cache: null  // 在 initCache() 中初始化
+    cache: null // 在 initCache() 中初始化
   }
 })

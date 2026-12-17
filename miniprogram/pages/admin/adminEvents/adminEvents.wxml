@@ -1,4 +1,5 @@
-<!-- 活动管理 v3.0 — 美化版 -->
+<wxs src="../../../utils/anim.wxs" module="anim" />
+<!-- 活动管理 v3.1 — 发布审核 -->
 <view class="page-container theme-{{_theme}} page-enter-admin">
   <skeleton wx:if="{{_loading}}" type="list" />
   <error-page wx:elif="{{_error}}" errMsg="{{_errorMessage}}" bind:retry="loadData" />
@@ -6,13 +7,22 @@
     <view
       class="admin-event-item fade-in-up card-press"
       wx:for="{{events}}" wx:key="_id"
-      style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+      style="animation-delay: {{anim.delay(index)}}s"
     >
       <view class="event-content">
-        <text class="event-title">{{item.title}}</text>
+        <view class="event-title-row">
+          <text class="event-title">{{item.title}}</text>
+          <text class="review-tag tag-{{item._reviewStatus}}">{{item._reviewText}}</text>
+        </view>
         <text class="event-meta">{{item.registrations}}/{{item.quota}}人 · {{item.category}}</text>
       </view>
-      <button class="delete-btn" data-id="{{item._id}}" bindtap="onDelete">删除</button>
+      <view class="event-actions">
+        <view class="review-btns" wx:if="{{item.reviewStatus === 'pending'}}">
+          <button class="approve-btn" data-id="{{item._id}}" bindtap="onApprove">通过</button>
+          <button class="reject-btn" data-id="{{item._id}}" bindtap="onReject">拒绝</button>
+        </view>
+        <button class="delete-btn" data-id="{{item._id}}" bindtap="onDelete">删除</button>
+      </view>
     </view>
 
     <view class="load-more {{_loadingMore ? 'loading' : ''}}" wx:if="{{hasMore && events.length > 0}}">

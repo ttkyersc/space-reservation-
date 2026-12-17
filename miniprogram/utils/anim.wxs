@@ -1,0 +1,29 @@
+// anim.wxs — WXML 模板辅助函数
+// WXML 表达式不支持函数调用（如 Math.min / array.indexOf），
+// 统一通过 WXS 模块在模板中调用，避免为每个页面重复写逻辑。
+//
+// 用法（在 wxml 顶部引入后）：
+//   <wxs src="../../utils/anim.wxs" module="anim" />
+//   style="animation-delay: {{anim.delay(index)}}s"
+//   class="spec-option {{anim.includes(specAddons, item.name) ? 'active' : ''}}"
+
+// 入场动画延迟：index 封顶 10，每项递增 0.08s（防抖幅度）
+var delay = function (index) {
+  var n = index < 0 ? 0 : index
+  if (n > 10) n = 10
+  return n * 0.08
+}
+
+// 数组包含判断（等价于 arr.indexOf(name) !== -1）
+var includes = function (arr, name) {
+  if (!arr) return false
+  for (var i = 0; i < arr.length; i++) {
+    if (arr[i] === name) return true
+  }
+  return false
+}
+
+module.exports = {
+  delay: delay,
+  includes: includes
+}

@@ -1,3 +1,4 @@
+<wxs src="../../../utils/anim.wxs" module="anim" />
 <!-- 活动详情页 v3.0 — 美化版 -->
 <view class="page-container theme-{{_theme}} page-enter-detail">
   <skeleton wx:if="{{_loading}}" type="detail" />
@@ -11,6 +12,8 @@
       <!-- 标签行 -->
       <view class="detail-tags">
         <text class="tag tag-primary">{{event.category || '其他'}}</text>
+        <!-- ⭐ 方案B 发布即见：待审核活动显示「审核中」标签（不影响报名/参与） -->
+        <text class="tag tag-warning" wx:if="{{_reviewPending}}">审核中</text>
         <text class="tag tag-{{event.registrations >= event.quota ? 'danger' : 'success'}}">
           {{event.registrations >= event.quota ? '名额已满' : '可报名'}}
         </text>
@@ -59,9 +62,13 @@
       
       <!-- 操作按钮 -->
       <view class="detail-actions fade-in-up" style="animation-delay: 0.2s">
-        <button class="btn-primary ripple" wx:if="{{!isRegistered && (event.registrations || 0) < (event.quota || 999)}}" bindtap="onRegister">立即报名</button>
-        <button class="btn-secondary ripple" wx:if="{{isRegistered}}" bindtap="onCancelRegister">已报名，取消报名</button>
-        <button class="btn-primary ripple" disabled wx:if="{{!isRegistered && (event.registrations || 0) >= (event.quota || 999)}}" style="opacity:0.5">名额已满</button>
+        <!-- ⭐ 方案B：待审核（pending）可正常报名/取消；仅 rejected 不可报名 -->
+        <button class="btn-secondary ripple" wx:if="{{_reviewRejected && isRegistered}}" bindtap="onCancelRegister">活动未通过，取消报名</button>
+        <button class="btn-primary ripple" disabled wx:elif="{{_reviewRejected}}" style="opacity:0.5">未通过审核</button>
+        <button class="btn-primary ripple" disabled wx:elif="{{_ended}}" style="opacity:0.5">活动已结束</button>
+        <button class="btn-primary ripple" wx:elif="{{!isRegistered && (event.registrations || 0) < (event.quota || 999)}}" bindtap="onRegister">立即报名</button>
+        <button class="btn-secondary ripple" wx:elif="{{isRegistered}}" bindtap="onCancelRegister">已报名，取消报名</button>
+        <button class="btn-primary ripple" disabled wx:else style="opacity:0.5">名额已满</button>
         <button class="btn-danger ripple" wx:if="{{isAdmin}}" bindtap="onDeleteEvent">删除活动</button>
       </view>
     </view>
@@ -81,7 +88,7 @@
       <view
         class="comment-item fade-in-up {{item._isNew ? 'comment-highlight' : ''}}"
         wx:for="{{comments}}" wx:key="_id"
-        style="animation-delay: {{Math.min(index, 10) * 0.08}}s"
+        style="animation-delay: {{anim.delay(index)}}s"
       >
         <view class="comment-avatar">
           <text class="comment-avatar-text">{{item._avatarText}}</text>

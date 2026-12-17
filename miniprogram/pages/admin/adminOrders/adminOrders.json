@@ -1,8 +1,0 @@
-{
-  "usingComponents": {
-    "skeleton": "../../../components/skeleton/skeleton",
-    "empty-state": "../../../components/emptyState/emptyState",
-    "error-page": "../../../components/errorPage/errorPage"
-  },
-  "navigationBarTitleText": "订单管理"
-}

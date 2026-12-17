@@ -55,7 +55,7 @@
       <scroll-view class="quick-btns-scroll" scroll-x enhanced show-scrollbar="{{false}}">
         <view class="quick-btns">
           <view
-            class="quick-btn"
+            class="quick-btn {{selectedQuick === item.value ? 'active' : ''}}"
             wx:for="{{quickDurations}}" wx:key="value"
             data-minutes="{{item.value}}" bindtap="onQuickDuration"
           >{{item.label}}</view>
@@ -81,10 +81,26 @@
       <input class="form-input" value="{{purpose}}" placeholder="请输入预约用途，或点击上方快捷标签" bindinput="onPurposeInput" />
     </view>
 
+    <!-- 时长等级提示（积分阶梯） -->
+    <view class="form-tip tier-tip" wx:if="{{isAdmin}}">
+      <text class="tip-icon">👑</text>
+      <text>管理员：可预约最长 8 小时</text>
+    </view>
+    <view class="form-tip tier-tip" wx:else>
+      <text class="tip-icon">📈</text>
+      <text>当前 {{points}} 积分 · 最多可预约 {{maxHours}} 小时</text>
+      <text class="tier-next" wx:if="{{maxDuration < 240}}"> 再获 {{nextPointsNeeded}} 积分可约 {{nextMaxHours}} 小时</text>
+      <!-- 等级进度条（scaleX 合成器动画，入场过渡一次） -->
+      <view class="tier-progress">
+        <view class="tier-progress-fill" style="transform: scaleX({{tierProgress / 100}});"></view>
+      </view>
+      <text class="tier-progress-text">{{tierProgress}}%</text>
+    </view>
+
     <!-- 提示 -->
     <view class="form-tip">
       <text class="tip-icon">⚠️</text>
-      <text>爽约会被扣 1 积分</text>
+      <text>爽约会被扣 5 积分</text>
     </view>
 
     <!-- 提交按钮 -->

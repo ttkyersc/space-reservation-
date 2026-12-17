@@ -1,0 +1,9 @@
+{
+  "name": "cleanupService",
+  "version": "1.0.0",
+  "description": "日志清理服务：定时清理 error_logs / points_log / audit_logs 过期数据",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

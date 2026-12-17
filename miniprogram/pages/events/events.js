@@ -1,21 +1,27 @@
 const { withLoading, showEmpty } = require('../../utils/loading')
-const { safeNavigateTo } = require('../../utils/util')
+const { safeNavigateTo, enableShareMenu } = require('../../utils/util')
 const api = require('../../utils/api')
 
 Page({
   data: {
-    _loading: false, _loadingType: 'card', _empty: false,
-    _theme: 'light', _error: false, _errorMessage: '',
-    events: [], filteredEvents: [],
-    categories: ['全部', '运动', '学习', '社交', '志愿', '其他'],
-    currentCategory: '全部',
+    _loading: false,
+    _loadingType: 'card',
+    _empty: false,
+    _theme: 'light',
+    _error: false,
+    _errorMessage: '',
+    events: [],
+    filteredEvents: [],
     statusTabs: ['全部', '进行中', '即将开始', '已结束'],
     currentStatus: '全部',
-    page: 1, pageSize: 20, hasMore: true, _loadingMore: false,
-    _tabIndicatorLeft: 0, _tabIndicatorWidth: 0
+    page: 1,
+    pageSize: 20,
+    hasMore: true,
+    _loadingMore: false
   },
 
   onLoad() {
+    enableShareMenu() // 右上角菜单显示「转发给朋友」+「分享到朋友圈」
     const app = getApp()
     this.setData({ _theme: app.globalData.theme || 'light' })
   },
@@ -38,15 +44,21 @@ Page({
   },
 
   onPullDownRefresh() {
+    // ⭐ 修复：先清活动列表缓存（app 内存缓存层）再加载，保证下拉刷新拉到最新数据
+    try {
+      const app = getApp()
+      if (app.clearCache) app.clearCache('events')
+    } catch (e) {
+      /* ignore */
+    }
     this.loadData().then(() => wx.stopPullDownRefresh())
   },
 
-  /** 构建服务端筛选条件（分类 + 时间状态） */
+  /** 构建服务端筛选条件（仅时间状态；分类已移除） */
   _buildFilter() {
     const filter = {}
-    if (this.data.currentCategory !== '全部') filter.category = this.data.currentCategory
     // 状态筛选移到服务端，避免客户端逐页过滤性能问题
-    const statusMap = { '全部': '', '进行中': 'active', '即将开始': 'upcoming', '已结束': 'ended' }
+    const statusMap = { 全部: '', 进行中: 'active', 即将开始: 'upcoming', 已结束: 'ended' }
     const timeStatus = statusMap[this.data.currentStatus] || ''
     if (timeStatus) filter.timeStatus = timeStatus
     return filter
@@ -58,7 +70,7 @@ Page({
     // Asia/Shanghai = UTC+8，无夏令时。用 UTC+8 偏移 + getUTC*() 得到东八区墙钟时间
     const sh = new Date(now.getTime() + 8 * 60 * 60 * 1000)
     const pad = n => String(n).padStart(2, '0')
-    return `${sh.getUTCFullYear()}-${pad(sh.getUTCMonth()+1)}-${pad(sh.getUTCDate())} ${pad(sh.getUTCHours())}:${pad(sh.getUTCMinutes())}`
+    return `${sh.getUTCFullYear()}-${pad(sh.getUTCMonth() + 1)}-${pad(sh.getUTCDate())} ${pad(sh.getUTCHours())}:${pad(sh.getUTCMinutes())}`
   },
 
   /** 为每个活动补充状态信息（进行中/即将开始/已结束）和预计算字段 */
@@ -79,7 +91,10 @@ Page({
       const registrations = e.registrations || 0
       const quota = e.quota || 1
       const _progressPct = Math.min(100, Math.round((registrations / quota) * 100))
-      return { ...e, _status, _statusText, _progressPct }
+      // ⭐ 审核状态（方案B 发布即见）：pending 显示「审核中」标签，approved/老数据不显示
+      const _reviewText = e.reviewStatus === 'pending' ? '审核中' : ''
+      const _reviewClass = e.reviewStatus === 'pending' ? 'warning' : ''
+      return { ...e, _status, _statusText, _progressPct, _reviewText, _reviewClass }
     })
   },
 
@@ -95,16 +110,22 @@ Page({
       const events = this._decorateEvents(res.data || [])
       this.setData({ events, hasMore: events.length >= this.data.pageSize })
       this.filterByStatus()
-      this._updateTabIndicator()
-      if (app.setCache && !filter.category && !filter.timeStatus) {
+      if (app.setCache && !filter.timeStatus) {
         app.setCache('events', events)
       }
-    } catch (e) { /* 静默刷新失败不影响已有数据 */ }
+    } catch (e) {
+      /* 静默刷新失败不影响已有数据 */
+    }
   },
 
   async loadMore() {
     const filter = this._buildFilter()
     const res = await api.getEvents(filter, this.data.page, this.data.pageSize)
+    // ⚠️ 修复：失败时复位状态并回退页码，避免 _loadingMore 永久卡死/翻页跳号
+    if (!res.success) {
+      this.setData({ _loadingMore: false, page: this.data.page - 1 })
+      return
+    }
     const newEvents = this._decorateEvents(res.data || [])
     const allEvents = [...this.data.events, ...newEvents]
     this.setData({
@@ -123,46 +144,29 @@ Page({
       const events = this._decorateEvents(res.data || [])
       this.setData({ events, hasMore: events.length >= this.data.pageSize })
       this.filterByStatus()
-      this._updateTabIndicator()
       try {
         const app = getApp()
-        if (app.setCache && !filter.category && !filter.timeStatus) {
+        if (app.setCache && !filter.timeStatus) {
           app.setCache('events', events)
         }
-      } catch (e) { /* ignore */ }
+      } catch (e) {
+        /* ignore */
+      }
     })
   },
 
+  /** 按当前时间状态本地兜底过滤（服务端已筛，双保险；分类已移除） */
   filterByStatus() {
-    // 修复：服务端已按时间状态筛选，客户端仅做展示（无需再过滤）
-    this.setData({ filteredEvents: [...this.data.events] })
-    if (this.data.events.length === 0) showEmpty(this, 'noResult', '', '', 'event')
-  },
-
-  /** 更新弹性指示器位置 */
-  _updateTabIndicator() {
-    const query = wx.createSelectorQuery().in(this)
-    query.selectAll('.category-tab').fields({ dataset: true, rect: true }, (rects) => {
-      const activeIndex = this.data.categories.indexOf(this.data.currentCategory)
-      if (activeIndex >= 0 && rects && rects[activeIndex] && rects[0]) {
-        const rect = rects[activeIndex]
-        this.setData({
-          _tabIndicatorLeft: rect.left - rects[0].left,
-          _tabIndicatorWidth: rect.width
-        })
-      }
-    }).exec()
-  },
-
-  onCategoryTap(e) {
-    this.setData({ currentCategory: e.currentTarget.dataset.cat })
-    // 修复：切换分类时从服务端重新加载
-    this.loadData()
+    const statusMap = { 全部: '', 进行中: 'active', 即将开始: 'upcoming', 已结束: 'ended' }
+    const status = statusMap[this.data.currentStatus] || ''
+    const list = status ? this.data.events.filter(e => e._status === status) : [...this.data.events]
+    this.setData({ filteredEvents: list })
+    if (list.length === 0) showEmpty(this, 'noResult', '', '', 'event')
   },
 
   onStatusTap(e) {
     this.setData({ currentStatus: e.currentTarget.dataset.status })
-    // 修复：状态筛选移到服务端，切换时从服务端重新加载
+    // 修复：状态筛选移到服务端，切换时从服务端重新加载（缓存条件已含 timeStatus 绕过）
     this.loadData()
   },
 
@@ -176,6 +180,17 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '青年社区 - 精彩活动', path: 'pages/events/events', imageUrl: '/images/logo.png' }
+    return {
+      title: '梅林青年共创空间 - 精彩活动',
+      path: 'pages/events/events',
+      imageUrl: '/images/logo.png'
+    }
+  },
+
+  /** 分享到朋友圈（仅 Android + 正式版可见） */
+  onShareTimeline() {
+    return {
+      title: '梅林青年共创空间 - 精彩活动'
+    }
   }
 })

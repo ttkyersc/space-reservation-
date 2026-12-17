@@ -1,10 +1,12 @@
-const { showToast, safeNavigateTo } = require('../../../utils/util')
+const { showToast } = require('../../../utils/util')
 const api = require('../../../utils/api')
 
 Page({
   data: {
     _theme: 'light',
-    type: 'suggestion', content: '', contact: '', charCount: 0,
+    type: 'suggestion',
+    content: '',
+    charCount: 0,
     types: ['功能建议', 'Bug反馈', '内容投诉', '其他'],
     typeValues: ['suggestion', 'bug', 'complaint', 'other']
   },
@@ -32,22 +34,24 @@ Page({
     this.setData({ content: val, charCount: val.length })
   },
 
-  onContactInput(e) {
-    this.setData({ contact: e.detail.value })
-  },
-
   async onSubmit() {
-    if (!this.data.content.trim()) { showToast('请输入反馈内容'); return }
+    if (!this.data.content.trim()) {
+      showToast('请输入反馈内容')
+      return
+    }
     const app = getApp()
     const res = await api.submitFeedback({
       userId: app.globalData.userInfo?._id || 'unknown',
       type: this.data.type,
-      content: this.data.content.trim(),
-      contact: this.data.contact
+      content: this.data.content.trim()
     })
     if (res.success) {
       showToast('提交成功，感谢您的反馈！', 'success')
       this._navTimer = setTimeout(() => wx.navigateBack(), 1500)
+    } else {
+      // ⚠️ 修复：catchError 不抛异常，失败时展示服务端返回的具体原因
+      const detail = res.error && res.error.detail
+      showToast(detail || '提交失败，请稍后再试')
     }
   }
 })

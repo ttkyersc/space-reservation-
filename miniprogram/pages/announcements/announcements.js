@@ -1,16 +1,21 @@
 const { withLoading, showEmpty } = require('../../utils/loading')
-const { safeNavigateTo } = require('../../utils/util')
+const { safeNavigateTo, enableShareMenu } = require('../../utils/util')
 const { formatTimeDisplay } = require('../../utils/time')
 const api = require('../../utils/api')
 
 Page({
   data: {
-    _loading: false, _loadingType: 'list', _empty: false,
-    _theme: 'light', _error: false, _errorMessage: '',
+    _loading: false,
+    _loadingType: 'list',
+    _empty: false,
+    _theme: 'light',
+    _error: false,
+    _errorMessage: '',
     announcements: []
   },
 
   onLoad() {
+    enableShareMenu() // 右上角菜单显示「转发给朋友」+「分享到朋友圈」
     const app = getApp()
     this.setData({ _theme: app.globalData.theme || 'light' })
     this.loadData()
@@ -42,7 +47,9 @@ Page({
       try {
         const app = getApp()
         if (app.setCache) app.setCache('announcements', announcements)
-      } catch (e) { /* ignore */ }
+      } catch (e) {
+        /* ignore */
+      }
     })
   },
 
@@ -52,6 +59,17 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '青年社区 - 公告', path: 'pages/announcements/announcements', imageUrl: '/images/logo.png' }
+    return {
+      title: '梅林青年共创空间 - 公告',
+      path: 'pages/announcements/announcements',
+      imageUrl: '/images/logo.png'
+    }
+  },
+
+  /** 分享到朋友圈（仅 Android + 正式版可见） */
+  onShareTimeline() {
+    return {
+      title: '梅林青年共创空间 - 公告'
+    }
   }
 })

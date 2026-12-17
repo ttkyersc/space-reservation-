@@ -14,12 +14,18 @@ function getSystemTheme() {
     }
     // 降级：使用 wx.getAppBaseInfo()（兼容旧版本）
     const appBase = wx.getAppBaseInfo()
-    return (appBase.theme === 'dark') ? 'dark' : 'light'
-  } catch { return 'light' }
+    return appBase.theme === 'dark' ? 'dark' : 'light'
+  } catch {
+    return 'light'
+  }
 }
 
 function getSavedPreference() {
-  try { return wx.getStorageSync(THEME_PREF_KEY) || 'auto' } catch { return 'auto' }
+  try {
+    return wx.getStorageSync(THEME_PREF_KEY) || 'auto'
+  } catch {
+    return 'auto'
+  }
 }
 
 function getEffectiveTheme() {
@@ -37,7 +43,9 @@ function applyTheme(theme) {
   // 存储当前应用的主题
   try {
     wx.setStorageSync(THEME_APPLIED_KEY, theme)
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    /* ignore */
+  }
 
   // 使用 Design Tokens 设置导航栏颜色
   const navbar = getNavbarConfig(theme)
@@ -46,7 +54,9 @@ function applyTheme(theme) {
       frontColor: navbar.frontColor,
       backgroundColor: navbar.backgroundColor
     })
-  } catch (e) { /* 旧版本不支持 */ }
+  } catch (e) {
+    /* 旧版本不支持 */
+  }
 }
 
 // 监听系统主题变化，实时同步（仅 when 用户偏好为 auto）
@@ -59,7 +69,9 @@ function hookSystemThemeChange() {
       if (getSavedPreference() !== 'auto') return
       applyTheme(getSystemTheme())
     })
-  } catch (e) { /* 旧版本不支持 */ }
+  } catch (e) {
+    /* 旧版本不支持 */
+  }
 }
 
 function initTheme() {
@@ -75,7 +87,9 @@ function toggleTheme() {
   // 切换时保存具体偏好，覆盖 auto
   try {
     wx.setStorageSync(THEME_PREF_KEY, next)
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    /* ignore */
+  }
   applyTheme(next)
   return next
 }
@@ -84,14 +98,28 @@ function toggleTheme() {
 function resetToAuto() {
   try {
     wx.setStorageSync(THEME_PREF_KEY, 'auto')
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    /* ignore */
+  }
   const theme = getSystemTheme()
   applyTheme(theme)
   return theme
 }
 
 function getAppliedTheme() {
-  try { return wx.getStorageSync(THEME_APPLIED_KEY) || 'light' } catch { return 'light' }
+  try {
+    return wx.getStorageSync(THEME_APPLIED_KEY) || 'light'
+  } catch {
+    return 'light'
+  }
 }
 
-module.exports = { initTheme, applyTheme, toggleTheme, getEffectiveTheme, getSystemTheme, resetToAuto, getAppliedTheme }
+module.exports = {
+  initTheme,
+  applyTheme,
+  toggleTheme,
+  getEffectiveTheme,
+  getSystemTheme,
+  resetToAuto,
+  getAppliedTheme
+}
